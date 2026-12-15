@@ -1,0 +1,21 @@
+export const ASSET_MANIFEST = {
+  dexusLogo: '/assets/dexus-logo.webp',
+  dexusLogoFallback: '/assets/dexus-logo.png',
+  collegeLogo: '/assets/college-logo.webp',
+  collegeLogoFallback: '/assets/college-logo.png',
+  brochureFrontpage: '/assets/brochure-front-v3.webp',
+  brochureFrontpageFallback: '/assets/brochure-front-v3.jpg',
+  brochureBackpage: '/assets/brochure-back-v3.webp',
+  brochureBackpageFallback: '/assets/brochure-back-v3.jpg',
+  paymentQr: '/assets/payment-qr.webp',
+  paymentQrFallback: '/assets/payment-qr.png',
+  events: {
+    pythonClash: '/assets/python-clash-logo.webp',
+    humanVsAi: '/assets/human-vs-ai-logo.webp',
+    digitalDetectives: '/assets/digital-detectives-logo.webp',
+    promptWars: '/assets/prompt-wars-logo.webp',
+    pixelPerfect: '/assets/pixel-perfect-logo.webp',
+    innovatorAuction: '/assets/inovators-auction-logo.webp',
+    aiDirector: '/assets/ai-director-logo.webp',
+  },
+};

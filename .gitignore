@@ -1,0 +1,27 @@
+# Dependencies
+node_modules
+.pnp
+.pnp.js
+
+# Build outputs
+dist
+dist-ssr
+*.local
+
+# Environment & Secrets (NEVER commit service account keys or .env)
+.env
+.env.local
+.env.*.local
+serviceAccountKey.json
+*firebase-adminsdk*.json
+
+# Logs & OS
+logs
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vercel
+.firebase
+firebase-debug.log
+firestore-debug.log

@@ -1,0 +1,246 @@
+import { useRef, useState } from 'react';
+import { motion } from 'framer-motion';
+import { ArrowUpRight, CheckCircle2, Users, User, ArrowRight, GraduationCap } from 'lucide-react';
+import { cardItem } from '../../animations/variants';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
+
+export default function EventCard({
+  event,
+  isSelected = false,
+  featuredWide = false,
+  onOpenModal,
+  onSelectForRegister,
+}) {
+  const cardRef = useRef(null);
+  const prefersReduced = useReducedMotion();
+  const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 });
+  const [isHovered, setIsHovered] = useState(false);
+
+  const isTeam = Boolean(event.teamBased || event.modeBadge?.startsWith('Team'));
+  const accent = event.accentColor || '#22D3EE';
+  const rulesList = Array.isArray(event.rules) ? event.rules : [];
+
+  const handleMouseMove = (e) => {
+    if (prefersReduced || !cardRef.current) return;
+    const isTouch = window.matchMedia?.('(pointer: coarse)').matches;
+    if (isTouch) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    setTilt({
+      rotateX: -y * 3.5,
+      rotateY: x * 3.5,
+    });
+  };
+
+  const handleMouseLeave = () => {
+    setIsHovered(false);
+    setTilt({ rotateX: 0, rotateY: 0 });
+  };
+
+  return (
+    <motion.article
+      ref={cardRef}
+      variants={cardItem}
+      whileHover={prefersReduced ? undefined : { y: -4 }}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      style={{
+        transformPerspective: 1000,
+        rotateX: prefersReduced ? 0 : tilt.rotateX,
+        rotateY: prefersReduced ? 0 : tilt.rotateY,
+      }}
+      className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border bg-[#090D18]/95 transition-colors duration-300 ${
+        isSelected
+          ? 'border-cyan-400/65 shadow-[0_0_28px_rgba(34,211,238,0.12)]'
+          : 'border-white/[0.1] hover:border-white/25 shadow-[0_14px_36px_rgba(0,0,0,0.45)]'
+      } ${featuredWide ? 'lg:col-span-3 lg:grid lg:grid-cols-12' : ''}`}
+    >
+      {/* Top specular accent hairline */}
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[2px] opacity-40 transition-opacity duration-300 group-hover:opacity-100"
+        style={{
+          background: `linear-gradient(90deg, transparent, ${accent}, transparent)`,
+        }}
+      />
+
+      {/* Event Artwork Stage */}
+      <div
+        onClick={() => onOpenModal?.(event)}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onOpenModal?.(event);
+          }
+        }}
+        className={`relative flex cursor-pointer items-center justify-center overflow-hidden border-b border-white/[0.08] bg-[#050812] ${
+          featuredWide
+            ? 'aspect-[16/10] w-full lg:col-span-5 lg:aspect-auto lg:h-full lg:min-h-[340px] lg:border-b-0 lg:border-r'
+            : 'aspect-[16/10] w-full'
+        }`}
+      >
+        {/* Subtle event-tinted backlight */}
+        <div
+          className="pointer-events-none absolute left-1/2 top-1/2 h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-20 blur-3xl transition-opacity duration-500 group-hover:opacity-35"
+          style={{ backgroundColor: accent }}
+        />
+
+        <img
+          src={event.image}
+          onError={(e) => {
+            if (event.fallbackImage) e.currentTarget.src = event.fallbackImage;
+          }}
+          alt={`${event.name} official artwork`}
+          loading="lazy"
+          className={`relative z-10 h-full w-full object-contain p-5 transition-transform duration-500 ease-out lg:p-8 ${
+            isHovered && !prefersReduced ? 'scale-[1.04]' : 'scale-100'
+          }`}
+        />
+
+        {/* Participation & Selection Badges */}
+        <div className="absolute inset-x-3.5 top-3.5 z-20 flex flex-wrap items-center justify-between gap-2">
+          <span
+            className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[11px] font-semibold backdrop-blur-md"
+            style={{
+              borderColor: `${accent}45`,
+              backgroundColor: 'rgba(5, 8, 18, 0.88)',
+              color: accent,
+            }}
+          >
+            {isTeam ? <Users className="h-3.5 w-3.5 shrink-0" /> : <User className="h-3.5 w-3.5 shrink-0" />}
+            <span>{event.modeBadge || (isTeam ? 'Team' : 'Solo')}</span>
+          </span>
+
+          {isSelected && (
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/50 bg-emerald-500/20 px-2.5 py-1 font-mono text-[11px] font-bold text-emerald-200 backdrop-blur-md">
+              <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+              <span>Selected</span>
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Content & Details */}
+      <div
+        className={`relative z-10 flex min-w-0 flex-1 flex-col justify-between p-5 sm:p-6 ${
+          featuredWide ? 'lg:col-span-7 lg:p-8 xl:p-9' : ''
+        }`}
+      >
+        <div className="min-w-0">
+          {/* Category + Fee */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-cyan-300 sm:tracking-[0.14em]">
+              {event.subCategory ||
+                (event.category && event.category !== 'Technical' && event.category !== 'Non-Technical'
+                  ? event.category
+                  : isTeam
+                  ? 'Team Arena'
+                  : 'Solo Arena')}
+            </span>
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-xs font-bold text-amber-300">
+                ₹{event.registrationFee ?? 200}
+                <span className="font-normal text-slate-400">
+                  /{event.pricingModel === 'per_team' ? 'team' : 'person'}
+                </span>
+              </span>
+              {event.registrationOpen === false && (
+                <span className="rounded bg-rose-500/20 px-2 py-0.5 font-mono text-[11px] font-bold text-rose-300">
+                  Closed
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Event Title */}
+          <h3
+            onClick={() => onOpenModal?.(event)}
+            className="mt-2.5 cursor-pointer break-words font-display text-xl font-bold tracking-tight text-white transition-colors group-hover:text-cyan-300 sm:text-2xl"
+          >
+            {event.name}
+          </h3>
+
+          {/* Short Readable Description */}
+          <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
+            {event.shortDescription || event.description}
+          </p>
+
+          {/* Featured Final Row Layout Extra Composition */}
+          {featuredWide && Array.isArray(event.topics) && event.topics.length > 0 && (
+            <div className="mt-5 border-t border-white/[0.08] pt-4">
+              <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-cyan-300">
+                Official Video Topics
+              </p>
+              <ol className="mt-2.5 grid list-inside list-decimal gap-x-6 gap-y-1.5 text-xs text-slate-200 sm:grid-cols-2 sm:text-sm">
+                {event.topics.map((topic) => (
+                  <li key={topic}>{topic}</li>
+                ))}
+              </ol>
+            </div>
+          )}
+
+          {/* Direct Rules & Eligibility Snapshot (Never Hidden on Hover) */}
+          <div className="mt-5 space-y-3 border-t border-white/[0.08] pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="inline-flex items-center gap-1.5 font-medium text-slate-200">
+                <GraduationCap className="h-3.5 w-3.5 shrink-0 text-indigo-300" />
+                <span>{event.participationType || event.modeBadge}</span>
+              </span>
+              {rulesList.length > 0 && (
+                <span className="font-mono text-[11px] font-semibold text-cyan-300">
+                  {rulesList.length} Rules
+                </span>
+              )}
+            </div>
+
+            {rulesList.length > 0 && (
+              <ul className="space-y-1.5 text-xs leading-relaxed text-slate-300">
+                {rulesList.slice(0, featuredWide ? 3 : 2).map((rule, idx) => (
+                  <li key={idx} className="flex items-start gap-2">
+                    <span
+                      className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: accent }}
+                    />
+                    <span>{rule}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+
+        {/* Clean Responsive Actions */}
+        <div className="mt-6 flex flex-col gap-2.5 border-t border-white/[0.08] pt-4 min-[380px]:flex-row min-[380px]:items-center">
+          <button
+            type="button"
+            onClick={() => onOpenModal?.(event)}
+            className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] px-3.5 py-2.5 text-xs font-semibold text-slate-100 transition hover:border-white/35 hover:bg-white/[0.08] hover:text-white min-[380px]:flex-1 sm:text-sm"
+          >
+            <span>View Details</span>
+            <ArrowUpRight className="h-4 w-4 shrink-0 text-cyan-300" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onSelectForRegister?.(event)}
+            className={`dexus-shimmer-btn inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-bold transition min-[380px]:flex-1 sm:text-sm ${
+              isSelected
+                ? 'border border-emerald-400/50 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25'
+                : 'bg-white text-[#06070B] hover:bg-cyan-50'
+            }`}
+          >
+            <span>{isSelected ? 'Selected' : 'Select Event'}</span>
+            {isSelected ? (
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
+            ) : (
+              <ArrowRight className="h-4 w-4 shrink-0" />
+            )}
+          </button>
+        </div>
+      </div>
+    </motion.article>
+  );
+}

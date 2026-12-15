@@ -1,0 +1,392 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.admin == true ||
+        (exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true)
+      );
+    }
+
+    function isOfficialLotId(lotId) {
+      return lotId in [
+        'phoenix', 'dragons', 'pegasus', 'thunderbird', 'unicorns',
+        'titans', 'guardians', 'warriors', 'sentinels', 'avengers',
+        'hurricanes', 'glaciers', 'blaze', 'falcons', 'panthers',
+        'griffins', 'frost-wolves', 'hydras', 'cyclops', 'celestials',
+        'stormbreakers', 'vipers', 'beyonders', 'meteors', 'terminators',
+        'asgardians', 'lightbringers', 'immortals', 'scorpions', 'defenders'
+      ];
+    }
+
+    function isValidMember(m) {
+      return m is map
+        && m.name is string
+        && m.name.size() >= 2
+        && m.name.size() <= 100
+        && m.phone is string
+        && m.phone.matches('^[6-9][0-9]{9}$');
+    }
+
+    function isValidEventAndAmount(data) {
+      return exists(/databases/$(database)/documents/events/$(data.eventId))
+        ? (
+            get(/databases/$(database)/documents/events/$(data.eventId)).data.registrationOpen != false
+            && data.members.size() >= get(/databases/$(database)/documents/events/$(data.eventId)).data.minMembers
+            && data.members.size() <= get(/databases/$(database)/documents/events/$(data.eventId)).data.maxMembers
+            && data.totalAmount == (
+              get(/databases/$(database)/documents/events/$(data.eventId)).data.pricingModel == 'per_team'
+                ? get(/databases/$(database)/documents/events/$(data.eventId)).data.registrationFee
+                : get(/databases/$(database)/documents/events/$(data.eventId)).data.registrationFee * data.members.size()
+            )
+          )
+        : (
+            data.eventId in [
+              'python-clash', 'human-vs-ai', 'digital-detectives',
+              'prompt-wars', 'pixel-perfect', 'innovator-auction', 'ai-director'
+            ]
+            && data.totalAmount == (
+              data.pricingModel == 'per_team'
+                ? 200
+                : 200 * data.members.size()
+            )
+          );
+    }
+
+    // Reject un-normalized ambiguous/dashed aliases while permitting canonical
+    // standalone UG/PG IDs (`bsc-cs`, `msc-cs`, etc.), combined group IDs,
+    // `-self` IDs, and `custom-*` IDs.
+    function isCanonicalDepartmentId(deptId) {
+      return deptId is string
+        && deptId.size() >= 1
+        && !(deptId in [
+          'b-sc-cs', 'b-sc-computer-science', 'm-sc-cs', 'm-sc-computer-science', 'ug-cs', 'pg-cs', 'cs',
+          'b-sc-it', 'b-sc-information-technology', 'm-sc-it', 'm-sc-information-technology', 'ug-it', 'pg-it', 'it', 'information-technology',
+          'b-sc-ds', 'b-sc-data-science', 'm-sc-ds', 'm-sc-data-science', 'ug-ds', 'pg-ds', 'ds',
+          'ca'
+        ]);
+    }
+
+    // Mutual exclusion between combined UG+PG teams and their standalone UG/PG teams.
+    // Separate UG and PG teams are allowed together; `- Self` and `custom-*` never conflict.
+    function hasNoDepartmentGroupConflict(collegeId, deptId) {
+      return (deptId in ['bsc-cs', 'msc-cs']
+          ? !exists(/databases/$(database)/documents/teamAccounts/$(collegeId + '__computer-science'))
+        : (deptId in ['bsc-it', 'msc-it']
+          ? !exists(/databases/$(database)/documents/teamAccounts/$(collegeId + '__bsc-msc-it'))
+        : (deptId in ['bsc-ds', 'msc-ds']
+          ? !exists(/databases/$(database)/documents/teamAccounts/$(collegeId + '__data-science'))
+        : (deptId in ['bca', 'mca']
+          ? !exists(/databases/$(database)/documents/teamAccounts/$(collegeId + '__computer-applications'))
+        : (deptId == 'computer-science'
+          ? (!exists(/databases/$(database)/documents/teamAccounts/$(collegeId + '__bsc-cs'))
+             && !exists(/databases/$(database)/documents/teamAccounts/$(collegeId + '__msc-cs')))
+        : (deptId == 'bsc-msc-it'
+          ? (!exists(/databases/$(database)/documents/teamAccounts/$(collegeId + '__bsc-it'))
+             && !exists(/databases/$(database)/documents/teamAccounts/$(collegeId + '__msc-it')))
+        : (deptId == 'data-science'
+          ? (!exists(/databases/$(database)/documents/teamAccounts/$(collegeId + '__bsc-ds'))
+             && !exists(/databases/$(database)/documents/teamAccounts/$(collegeId + '__msc-ds')))
+        : (deptId == 'computer-applications'
+          ? (!exists(/databases/$(database)/documents/teamAccounts/$(collegeId + '__bca'))
+             && !exists(/databases/$(database)/documents/teamAccounts/$(collegeId + '__mca')))
+        : true))))))));
+    }
+
+    // Trusted admin roster: users can only check their own admin doc; never self-assign
+    match /admins/{uid} {
+      allow get: if isOwner(uid);
+      allow list, create, update, delete: if false;
+    }
+
+    // User profiles
+    match /users/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasAll(['uid', 'email', 'role'])
+        && request.resource.data.uid == uid
+        && request.resource.data.role == 'participant'
+        && request.resource.data.email is string
+        && (!('teamKey' in request.resource.data)
+            || request.resource.data.teamKey == ''
+            || (request.resource.data.collegeId is string
+                && request.resource.data.departmentId is string
+                && request.resource.data.teamKey == (request.resource.data.collegeId + '__' + request.resource.data.departmentId)));
+      allow update: if isOwner(uid)
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.email is string
+        && (!('teamKey' in resource.data)
+            || resource.data.teamKey == ''
+            || (request.resource.data.teamKey == resource.data.teamKey
+                && request.resource.data.collegeId == resource.data.collegeId
+                && request.resource.data.departmentId == resource.data.departmentId));
+      allow delete: if false;
+    }
+
+    // Shared College+Department Team Registry (1 shared account UID per college-department)
+    // Note: Once VITE_USE_REGISTRATION_API=true is enabled with /api/registrations/submit,
+    // `allow create` here may be restricted to `if isAdmin()` (Admin SDK bypasses rules).
+    match /teamAccounts/{teamKey} {
+      allow get: if isSignedIn() || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isSignedIn()
+        && request.resource.data.teamKey == teamKey
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.collegeId is string
+        && request.resource.data.collegeId.size() >= 1
+        && request.resource.data.departmentId is string
+        && request.resource.data.departmentId.size() >= 1
+        && teamKey == (request.resource.data.collegeId + '__' + request.resource.data.departmentId)
+        && isCanonicalDepartmentId(request.resource.data.departmentId)
+        && hasNoDepartmentGroupConflict(request.resource.data.collegeId, request.resource.data.departmentId)
+        && !exists(/databases/$(database)/documents/teamAccounts/$(teamKey))
+        && (!exists(/databases/$(database)/documents/users/$(request.auth.uid))
+            || !('teamKey' in get(/databases/$(database)/documents/users/$(request.auth.uid)).data)
+            || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.teamKey == ''
+            || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.teamKey == teamKey)
+        && (exists(/databases/$(database)/documents/lotAllocations/$(teamKey))
+            || existsAfter(/databases/$(database)/documents/lotAllocations/$(teamKey)))
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.teamKey == teamKey;
+      allow update, delete: if isAdmin();
+    }
+
+    // Colleges: public/signed-in read of active colleges, admin-only write
+    match /colleges/{collegeId} {
+      allow get: if isAdmin() || resource == null || resource.data.active == true;
+      allow list: if isAdmin() || resource.data.active == true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Departments: public/signed-in read of active departments; admins manage all, signed-in users may create unique custom departments
+    match /departments/{departmentId} {
+      allow get: if isAdmin() || resource == null || resource.data.active == true;
+      allow list: if isAdmin() || resource.data.active == true;
+      allow create: if isAdmin() || (
+        isSignedIn()
+        && !exists(/databases/$(database)/documents/departments/$(departmentId))
+        && departmentId.matches('.*__custom-.*')
+        && request.resource.data.keys().hasAll(['name', 'collegeId', 'active', 'isCustom', 'createdBy'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 120
+        && request.resource.data.collegeId is string
+        && request.resource.data.collegeId.size() >= 1
+        && departmentId.matches('^' + request.resource.data.collegeId + '__custom-.*')
+        && request.resource.data.active == true
+        && request.resource.data.isCustom == true
+        && request.resource.data.createdBy == request.auth.uid
+      );
+      allow update, delete: if isAdmin();
+    }
+
+    // Events: public read, admin-only write
+    match /events/{eventId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Global settings (UPI ID, payment instructions, edit/cancel toggles)
+    match /settings/{settingId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Students directory: protected personal info; immutable create, allow safe backfill of empty individualProgramme
+    match /students/{studentId} {
+      allow get, list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isAdmin() || (
+        isSignedIn()
+        && !exists(/databases/$(database)/documents/students/$(studentId))
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.participantId == studentId
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.phone is string
+        && request.resource.data.phone.matches('^[6-9][0-9]{9}$')
+        && request.resource.data.collegeId is string
+        && request.resource.data.departmentId is string
+      );
+      allow update: if isAdmin() || (
+        isSignedIn()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['individualProgramme', 'programme', 'updatedAt'])
+        && (!('individualProgramme' in resource.data) || resource.data.individualProgramme == '')
+        && request.resource.data.individualProgramme is string
+        && request.resource.data.individualProgramme.size() >= 2
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Registrations: one registration per document (DX26-XXXXXX)
+    match /registrations/{regDocId} {
+      allow get: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.registrationId == regDocId
+        && request.resource.data.registrationId is string
+        && request.resource.data.registrationId.matches('^DX26-[A-Z0-9]{6}$')
+        && request.resource.data.collegeId is string
+        && request.resource.data.collegeId.size() >= 1
+        && isCanonicalDepartmentId(request.resource.data.departmentId)
+        && hasNoDepartmentGroupConflict(request.resource.data.collegeId, request.resource.data.departmentId)
+        && request.resource.data.eventId is string
+        && request.resource.data.eventId.size() >= 1
+        && request.resource.data.members is list
+        && request.resource.data.members.size() >= 1
+        && request.resource.data.members.size() <= 10
+        && isValidMember(request.resource.data.members[0])
+        && (request.resource.data.members.size() < 2 || isValidMember(request.resource.data.members[1]))
+        && (request.resource.data.members.size() < 3 || isValidMember(request.resource.data.members[2]))
+        && request.resource.data.participantCount == request.resource.data.members.size()
+        && request.resource.data.pricingModel in ['per_person', 'per_team']
+        && request.resource.data.unitFee is number
+        && request.resource.data.unitFee >= 0
+        && request.resource.data.totalAmount is number
+        && request.resource.data.totalAmount >= 0
+        && request.resource.data.registrationFee == request.resource.data.totalAmount
+        && isValidEventAndAmount(request.resource.data)
+        && request.resource.data.transactionId is string
+        && request.resource.data.transactionId.size() >= 6
+        && request.resource.data.transactionId.size() <= 40
+        && request.resource.data.paymentStatus == 'pending'
+        && request.resource.data.registrationStatus == 'pending'
+        && request.resource.data.verifiedBy == null
+        && request.resource.data.verifiedAt == null
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && (exists(/databases/$(database)/documents/lotAllocations/$(request.resource.data.collegeId + '__' + request.resource.data.departmentId))
+            || existsAfter(/databases/$(database)/documents/lotAllocations/$(request.resource.data.collegeId + '__' + request.resource.data.departmentId)))
+        && (!exists(/databases/$(database)/documents/teamAccounts/$(request.resource.data.collegeId + '__' + request.resource.data.departmentId))
+            || get(/databases/$(database)/documents/teamAccounts/$(request.resource.data.collegeId + '__' + request.resource.data.departmentId)).data.ownerUid == request.auth.uid)
+        && (!exists(/databases/$(database)/documents/users/$(request.auth.uid))
+            || !('teamKey' in get(/databases/$(database)/documents/users/$(request.auth.uid)).data)
+            || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.teamKey == ''
+            || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.teamKey == (request.resource.data.collegeId + '__' + request.resource.data.departmentId));
+
+      allow update: if isAdmin()
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.registrationId == resource.data.registrationId
+        && request.resource.data.totalAmount == resource.data.totalAmount
+        && request.resource.data.paymentStatus in ['pending', 'verified', 'rejected']
+        && request.resource.data.registrationStatus in ['pending', 'confirmed', 'approved', 'rejected', 'cancelled'];
+
+      allow delete: if isAdmin();
+    }
+
+    // Global Team Lot Allocations (1 college + 1 department = 1 permanent lot + DEXUS number)
+    // Participants may only read their own team allocation; listing all allocations is admin-only.
+    match /lotAllocations/{allocationId} {
+      allow get: if isAdmin()
+        || resource == null
+        || (isSignedIn() && (
+          (exists(/databases/$(database)/documents/users/$(request.auth.uid))
+            && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.teamKey == allocationId)
+          || (exists(/databases/$(database)/documents/teamAccounts/$(allocationId))
+            && get(/databases/$(database)/documents/teamAccounts/$(allocationId)).data.ownerUid == request.auth.uid)
+        ));
+      allow list: if isAdmin();
+      allow create: if isSignedIn()
+        && request.resource.data.allocationId == allocationId
+        && request.resource.data.collegeId is string
+        && request.resource.data.collegeId.size() >= 1
+        && request.resource.data.departmentId is string
+        && allocationId == (request.resource.data.collegeId + '__' + request.resource.data.departmentId)
+        && isCanonicalDepartmentId(request.resource.data.departmentId)
+        && hasNoDepartmentGroupConflict(request.resource.data.collegeId, request.resource.data.departmentId)
+        && request.resource.data.assignedBy == request.auth.uid
+        && isOfficialLotId(request.resource.data.lotId)
+        && request.resource.data.lotName is string
+        && request.resource.data.dexusSequence is int
+        && request.resource.data.dexusSequence >= 1
+        && request.resource.data.dexusSequence <= 30
+        && request.resource.data.dexusNumber == ('DEXUS-' + (request.resource.data.dexusSequence < 10 ? '0' : '') + string(request.resource.data.dexusSequence))
+        && request.resource.data.allocationStatus == 'allocated'
+        && (!exists(/databases/$(database)/documents/lotMeta/global)
+            ? request.resource.data.dexusSequence == 1
+            : request.resource.data.dexusSequence == get(/databases/$(database)/documents/lotMeta/global).data.nextSequence)
+        && (!exists(/databases/$(database)/documents/lotPool/$(request.resource.data.lotId))
+            || get(/databases/$(database)/documents/lotPool/$(request.resource.data.lotId)).data.status == 'available')
+        && getAfter(/databases/$(database)/documents/lotPool/$(request.resource.data.lotId)).data.status == 'allocated'
+        && getAfter(/databases/$(database)/documents/lotPool/$(request.resource.data.lotId)).data.allocationId == allocationId
+        && !exists(/databases/$(database)/documents/lotAllocations/$(allocationId));
+      allow update, delete: if isAdmin();
+    }
+
+    // Global 30-Lot Availability Registry
+    match /lotPool/{lotId} {
+      allow get: if isSignedIn() || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isAdmin() || (
+        isSignedIn()
+        && isOfficialLotId(lotId)
+        && request.resource.data.lotId == lotId
+        && request.resource.data.status == 'allocated'
+        && request.resource.data.allocationId is string
+        && request.resource.data.allocationId.size() >= 3
+        && getAfter(/databases/$(database)/documents/lotAllocations/$(request.resource.data.allocationId)).data.lotId == lotId
+        && !exists(/databases/$(database)/documents/lotPool/$(lotId))
+      );
+      allow update: if isAdmin() || (
+        isSignedIn()
+        && isOfficialLotId(lotId)
+        && resource.data.status == 'available'
+        && request.resource.data.status == 'allocated'
+        && request.resource.data.lotId == lotId
+        && request.resource.data.allocationId is string
+        && request.resource.data.allocationId.size() >= 3
+        && getAfter(/databases/$(database)/documents/lotAllocations/$(request.resource.data.allocationId)).data.lotId == lotId
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Global Sequential DEXUS Counter
+    match /lotMeta/{docId} {
+      allow get: if isSignedIn() || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isAdmin() || (
+        isSignedIn()
+        && docId == 'global'
+        && request.resource.data.totalLots == 30
+        && request.resource.data.nextSequence == 2
+        && request.resource.data.allocatedCount == 1
+      );
+      allow update: if isAdmin() || (
+        isSignedIn()
+        && docId == 'global'
+        && request.resource.data.totalLots == 30
+        && request.resource.data.nextSequence == resource.data.nextSequence + 1
+        && request.resource.data.nextSequence <= 31
+        && request.resource.data.allocatedCount == resource.data.allocatedCount + 1
+      );
+      allow delete: if false;
+    }
+
+    // Admin Lot Alerts (e.g., pool exhaustion notices)
+    match /lotAlerts/{alertId} {
+      allow read, update, delete: if isAdmin();
+      allow create: if isSignedIn()
+        && request.resource.data.type == 'LOT_POOL_EXHAUSTED'
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.resolved == false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
