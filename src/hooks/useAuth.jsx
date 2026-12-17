@@ -30,18 +30,21 @@ export function AuthProvider({ children }) {
       return [];
     }
     try {
+      const needsProfile = !userProfile || userProfile.uid !== targetUid;
       const [list, profile] = await Promise.all([
         fetchUserRegistrations(targetUid),
-        fetchUserProfile(targetUid),
+        needsProfile ? fetchUserProfile(targetUid) : Promise.resolve(userProfile),
       ]);
       setUserRegistrations(list);
-      setUserProfile(profile);
+      if (needsProfile) {
+        setUserProfile(profile);
+      }
       return list;
     } catch {
       setUserRegistrations([]);
       return [];
     }
-  }, [user?.uid]);
+  }, [user?.uid, userProfile]);
 
   useEffect(() => {
     let mounted = true;

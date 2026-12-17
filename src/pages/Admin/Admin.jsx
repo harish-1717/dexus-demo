@@ -4,10 +4,10 @@ import {
   ShieldCheck,
   Shield,
   LayoutDashboard,
-  Sparkles,
+  Users,
+  FileText,
   Ticket,
   FileSpreadsheet,
-  Settings,
   Loader2,
   Lock,
   AlertCircle,
@@ -22,24 +22,24 @@ import {
   getAdminRegistrations,
   fetchEvents,
   fetchAllStudentsAdmin,
-  fetchPaymentSettings,
   seedInitialDataAdmin,
   fetchGlobalLotOverviewAdmin,
 } from '../../services/adminService';
 import { invalidateEventsCache } from '../../hooks/useEvents';
 import AdminOverview from './components/AdminOverview';
-import AdminEvents from './components/AdminEvents';
 import AdminRegistrations from './components/AdminRegistrations';
 import AdminLotArena from './components/AdminLotArena';
-import { AdminReports, AdminSettings } from './components/AdminReportsSettings';
+import AdminParticipants from './components/AdminParticipants';
+import AdminPdfExport from './components/AdminPdfExport';
+import { AdminReports } from './components/AdminReportsSettings';
 
 const TABS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'registrations', label: 'Registrations', icon: Ticket },
   { id: 'lots', label: 'Lot Arena', icon: Shield },
-  { id: 'events', label: 'Events', icon: Sparkles },
+  { id: 'participants', label: 'Participants', icon: Users },
+  { id: 'pdf-export', label: 'PDF Export', icon: FileText },
   { id: 'reports', label: 'Reports & Export', icon: FileSpreadsheet },
-  { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
 export default function Admin() {
@@ -69,7 +69,6 @@ export default function Admin() {
   const [events, setEvents] = useState([]);
   const [students, setStudents] = useState([]);
   const [registrations, setRegistrations] = useState([]);
-  const [paymentSettings, setPaymentSettings] = useState(null);
   const [lotOverview, setLotOverview] = useState(null);
 
   const colleges = useMemo(() => {
@@ -101,17 +100,15 @@ export default function Admin() {
     setDataLoading(true);
     setDataError('');
     try {
-      const [evs, stus, regs, settings, lots] = await Promise.all([
+      const [evs, stus, regs, lots] = await Promise.all([
         fetchEvents(),
         fetchAllStudentsAdmin(),
         getAdminRegistrations(),
-        fetchPaymentSettings(),
         fetchGlobalLotOverviewAdmin().catch(() => null),
       ]);
       setEvents(evs);
       setStudents(stus);
       setRegistrations(regs);
-      setPaymentSettings(settings);
       setLotOverview(lots);
     } catch (err) {
       setDataError(err.message || 'Failed to load admin data from Firestore.');
@@ -390,8 +387,26 @@ export default function Admin() {
                     onRefresh={loadAllAdminData}
                   />
                 )}
-                {activeTab === 'events' && (
-                  <AdminEvents events={events} onRefresh={loadAllAdminData} />
+                {activeTab === 'participants' && (
+                  <AdminParticipants
+                    events={events}
+                    registrations={registrations}
+                    students={students}
+                    lotAllocations={lotOverview?.allocations || []}
+                    dataLoading={dataLoading}
+                    dataError={dataError}
+                    onRefresh={loadAllAdminData}
+                  />
+                )}
+                {activeTab === 'pdf-export' && (
+                  <AdminPdfExport
+                    events={events}
+                    registrations={registrations}
+                    students={students}
+                    lotAllocations={lotOverview?.allocations || []}
+                    dataLoading={dataLoading}
+                    dataError={dataError}
+                  />
                 )}
                 {activeTab === 'reports' && (
                   <AdminReports
@@ -400,13 +415,6 @@ export default function Admin() {
                     colleges={colleges}
                     departments={departments}
                     events={events}
-                  />
-                )}
-                {activeTab === 'settings' && paymentSettings && (
-                  <AdminSettings
-                    initialSettings={paymentSettings}
-                    adminUid={adminUid}
-                    onRefresh={loadAllAdminData}
                   />
                 )}
               </motion.div>

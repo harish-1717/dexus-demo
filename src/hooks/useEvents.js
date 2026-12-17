@@ -5,13 +5,17 @@ import { DEFAULT_EVENTS_SEED, DEFAULT_PAYMENT_SETTINGS } from '../data/symposium
 const INITIAL_EVENTS = DEFAULT_EVENTS_SEED.map((ev) => normalizeEvent(ev));
 let cachedEvents = null;
 let cachedPaymentSettings = null;
+let eventsInFlight = null;
+let settingsInFlight = null;
 
 export function invalidateEventsCache() {
   cachedEvents = null;
+  eventsInFlight = null;
 }
 
 export function invalidateSettingsCache() {
   cachedPaymentSettings = null;
+  settingsInFlight = null;
 }
 
 export function useEvents() {
@@ -27,7 +31,12 @@ export function useEvents() {
     }
     setError('');
     try {
-      const list = await fetchEvents();
+      if (force || !eventsInFlight) {
+        eventsInFlight = fetchEvents().finally(() => {
+          eventsInFlight = null;
+        });
+      }
+      const list = await eventsInFlight;
       if (Array.isArray(list) && list.length > 0) {
         cachedEvents = list;
         setEvents(list);
@@ -61,7 +70,12 @@ export function usePaymentSettings() {
     }
     setLoading(true);
     try {
-      const data = await fetchPaymentSettings();
+      if (force || !settingsInFlight) {
+        settingsInFlight = fetchPaymentSettings().finally(() => {
+          settingsInFlight = null;
+        });
+      }
+      const data = await settingsInFlight;
       cachedPaymentSettings = data;
       setSettings(data);
       return data;

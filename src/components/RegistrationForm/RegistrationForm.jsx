@@ -25,6 +25,8 @@ import {
   Phone,
   Receipt,
   User,
+  Clock,
+  ArrowUpRight,
 } from 'lucide-react';
 import { ASSET_MANIFEST } from '../../assets/assetManifest';
 import { useAuth } from '../../hooks/useAuth';
@@ -58,6 +60,8 @@ import TeamIdentityCard from '../TeamIdentityCard/TeamIdentityCard';
 import TeamAuthPanel from '../TeamAuthPanel/TeamAuthPanel';
 import LotEmblem from '../LotEmblem/LotEmblem';
 import SearchableSelect from '../common/SearchableSelect';
+import EventModal from '../EventModal/EventModal';
+import EventEnquirySection from '../EventDetails/EventEnquirySection';
 
 const STEPS = [
   { id: 0, short: 'College', title: 'Institution & Department', icon: Building2 },
@@ -134,6 +138,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
   const [completedRegistrations, setCompletedRegistrations] = useState(null);
   const [allocatedIdentity, setAllocatedIdentity] = useState(null);
   const [revealOpen, setRevealOpen] = useState(false);
+  const [detailEvent, setDetailEvent] = useState(null);
 
   const isTeamLocked = Boolean(teamIdentity?.teamKey);
 
@@ -954,6 +959,7 @@ export default function RegistrationForm({ preselectedEventId = null }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitState.loading) return;
     if (!validateStep(3)) return;
 
     setSubmitState({
@@ -1826,27 +1832,46 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                               const disabled = !isOpen || alreadyReg;
 
                               return (
-                                <motion.button
+                                <motion.div
                                   key={ev.id}
-                                  type="button"
-                                  disabled={disabled}
+                                  role="button"
+                                  tabIndex={disabled ? -1 : 0}
+                                  aria-disabled={disabled}
+                                  aria-pressed={isSel}
                                   whileHover={!disabled ? { y: -2 } : undefined}
                                   whileTap={!disabled ? { scale: 0.99 } : undefined}
-                                  onClick={() => handleToggleEvent(ev)}
+                                  onClick={() => {
+                                    if (!disabled) handleToggleEvent(ev);
+                                  }}
+                                  onKeyDown={(e) => {
+                                    if (disabled) return;
+                                    if (e.target !== e.currentTarget) return;
+                                    if (e.key === 'Enter' || e.key === ' ') {
+                                      e.preventDefault();
+                                      handleToggleEvent(ev);
+                                    }
+                                  }}
                                   className={`flex flex-col justify-between rounded-xl border p-4 text-left transition ${
                                     isSel
                                       ? 'border-cyan-400/70 bg-cyan-400/[0.08] shadow-[0_0_20px_rgba(34,211,238,0.12)]'
                                       : disabled
                                       ? 'cursor-not-allowed border-white/5 bg-[#06070B]/40 opacity-55'
-                                      : 'border-white/[0.09] bg-[#06070B]/75 hover:border-white/25'
+                                      : 'cursor-pointer border-white/[0.09] bg-[#06070B]/75 hover:border-white/25'
                                   }`}
                                 >
                                   <div>
-                                    <div className="flex flex-wrap items-center justify-between gap-2">
-                                      <span className="font-display text-base font-bold text-white">
-                                        {ev.name}
-                                      </span>
-                                      <div className="flex items-center gap-1.5">
+                                    <div className="flex flex-wrap items-start justify-between gap-2">
+                                      <div className="min-w-0 flex-1">
+                                        <span className="block font-display text-base font-bold text-white">
+                                          {ev.name}
+                                        </span>
+                                        {ev.alternativeName && (
+                                          <span className="mt-0.5 block font-mono text-[10px] font-semibold uppercase tracking-wider text-indigo-300">
+                                            Alt: {ev.alternativeName}
+                                          </span>
+                                        )}
+                                      </div>
+                                      <div className="flex shrink-0 items-center gap-1.5">
                                         {isSel ? (
                                           <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold text-[#06070B]">
                                             <CheckCircle2 className="h-3 w-3 text-emerald-600" />
@@ -1868,24 +1893,58 @@ export default function RegistrationForm({ preselectedEventId = null }) {
                                       </div>
                                     </div>
 
+                                    {(ev.duration || ev.writingDuration) && (
+                                      <div className="mt-2 flex flex-wrap gap-1.5">
+                                        {ev.duration && (
+                                          <span className="inline-flex items-center gap-1 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-cyan-200">
+                                            <Clock className="h-3 w-3 shrink-0 text-cyan-300" />
+                                            <span>{ev.writingDuration ? `${ev.duration} · ${ev.writingDuration} Writing` : ev.duration}</span>
+                                          </span>
+                                        )}
+                                      </div>
+                                    )}
+
                                     <p className="mt-2 line-clamp-2 text-xs text-slate-400">
-                                      {ev.description}
+                                      {ev.shortDescription || ev.description}
                                     </p>
                                   </div>
 
-                                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] pt-3 text-xs">
-                                    <span className="font-mono font-semibold text-amber-300">
-                                      ₹{ev.registrationFee} / {ev.pricingModel === 'per_team' ? 'team' : 'person'}
-                                    </span>
-                                    <span className="text-slate-300">
-                                      {ev.teamBased
-                                        ? ev.minMembers === ev.maxMembers
-                                          ? `${ev.minMembers} members`
-                                          : `${ev.minMembers}–${ev.maxMembers} members`
-                                        : 'Solo (1 member)'}
-                                    </span>
+                                  <div className="mt-4 space-y-3 border-t border-white/[0.08] pt-3 text-xs">
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                      <span className="font-mono font-semibold text-amber-300">
+                                        ₹{ev.registrationFee} / {ev.pricingModel === 'per_team' ? 'team' : 'person'}
+                                      </span>
+                                      <span className="text-slate-300">
+                                        {ev.teamBased
+                                          ? ev.minMembers === ev.maxMembers
+                                            ? `${ev.minMembers} members`
+                                            : `${ev.minMembers}–${ev.maxMembers} members`
+                                          : 'Solo (1 member)'}
+                                      </span>
+                                    </div>
+
+                                    <EventEnquirySection
+                                      contacts={ev.enquiries}
+                                      compact
+                                      stopPropagation
+                                      className="pt-2.5"
+                                    />
+
+                                    <div className="flex items-center justify-end">
+                                      <button
+                                        type="button"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          setDetailEvent(ev);
+                                        }}
+                                        className="inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-cyan-200 transition hover:border-cyan-400/50 hover:bg-cyan-400/10 hover:text-white"
+                                      >
+                                        <span>View Details</span>
+                                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
+                                      </button>
+                                    </div>
                                   </div>
-                            </motion.button>
+                            </motion.div>
                           );
                         })}
                   </div>
@@ -2414,6 +2473,12 @@ export default function RegistrationForm({ preselectedEventId = null }) {
           )}
         </div>
       </form>
+
+      <EventModal
+        event={detailEvent}
+        isSelected={detailEvent ? selectedEvents.some((s) => s.id === detailEvent.id) : false}
+        onClose={() => setDetailEvent(null)}
+      />
         </>
       )}
     </div>

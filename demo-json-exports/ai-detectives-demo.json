@@ -1,0 +1,90 @@
+{
+  "eventId": "digital-detectives",
+  "eventName": "TREASURE HUNT",
+  "exportedAt": "2026-12-17T13:30:00.000Z",
+  "totalTeams": 3,
+  "totalParticipants": 9,
+  "teams": [
+    {
+      "teamId": "lady-doak-college-madurai__computer-science",
+      "teamName": "THUNDERBIRD",
+      "email": "thunderbird.cs@ldc-demo.edu.in",
+      "college": "Lady Doak College, Madurai",
+      "programme": "Computer Science (B.Sc CS and M.Sc CS)",
+      "participants": [
+        {
+          "participantId": "PRT-DD2001",
+          "name": "Subhashini R",
+          "mobile": "9894512301",
+          "individualProgramme": "B.Sc CS"
+        },
+        {
+          "participantId": "PRT-DD2002",
+          "name": "Meenakshi Sundaram A",
+          "mobile": "9894512302",
+          "individualProgramme": "M.Sc CS"
+        },
+        {
+          "participantId": "PRT-DD2003",
+          "name": "Janani Sri K",
+          "mobile": "9894512303",
+          "individualProgramme": "B.Sc CS"
+        }
+      ]
+    },
+    {
+      "teamId": "american-college-madurai__bsc-msc-it",
+      "teamName": "PEGASUS",
+      "email": "pegasus.it@american-demo.edu.in",
+      "college": "The American College, Madurai",
+      "programme": "Information Technology (B.Sc IT and M.Sc IT)",
+      "participants": [
+        {
+          "participantId": "PRT-DD1001",
+          "name": "Aravindhan J",
+          "mobile": "9629874101",
+          "individualProgramme": "B.Sc IT"
+        },
+        {
+          "participantId": "PRT-DD1002",
+          "name": "Keerthana S",
+          "mobile": "9629874102",
+          "individualProgramme": "M.Sc IT"
+        },
+        {
+          "participantId": "PRT-DD1003",
+          "name": "Vigneshwaran M",
+          "mobile": "9629874103",
+          "individualProgramme": "B.Sc IT"
+        }
+      ]
+    },
+    {
+      "teamId": "vhnsn-college-virudhunagar__data-science",
+      "teamName": "GUARDIANS",
+      "email": "guardians.ds@vhnsnc-demo.edu.in",
+      "college": "VHNSN College, Virudhunagar",
+      "programme": "Data Science (B.Sc DS and M.Sc DS)",
+      "participants": [
+        {
+          "participantId": "PRT-DD3001",
+          "name": "Muthukumar P",
+          "mobile": "9500187401",
+          "individualProgramme": "B.Sc DS"
+        },
+        {
+          "participantId": "PRT-DD3002",
+          "name": "Pavithra Devi L",
+          "mobile": "9500187402",
+          "individualProgramme": "M.Sc DS"
+        },
+        {
+          "participantId": "PRT-DD3003",
+          "name": "Surya Prakash G",
+          "mobile": "9500187403",
+          "individualProgramme": "B.Sc DS"
+        }
+      ]
+    }
+  ]
+}

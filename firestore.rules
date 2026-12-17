@@ -222,10 +222,22 @@ service cloud.firestore {
       allow update: if isAdmin() || (
         isSignedIn()
         && resource.data.userId == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['individualProgramme', 'programme', 'updatedAt'])
-        && (!('individualProgramme' in resource.data) || resource.data.individualProgramme == '')
-        && request.resource.data.individualProgramme is string
-        && request.resource.data.individualProgramme.size() >= 2
+        && (
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['individualProgramme', 'programme', 'updatedAt'])
+           && (!('individualProgramme' in resource.data) || resource.data.individualProgramme == '')
+           && request.resource.data.individualProgramme is string
+           && request.resource.data.individualProgramme.size() >= 2)
+          ||
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'updatedAt'])
+           && request.resource.data.participantId == resource.data.participantId
+           && request.resource.data.userId == resource.data.userId
+           && request.resource.data.collegeId == resource.data.collegeId
+           && request.resource.data.departmentId == resource.data.departmentId
+           && request.resource.data.phone == resource.data.phone
+           && request.resource.data.name is string
+           && request.resource.data.name.size() >= 2
+           && request.resource.data.name.size() <= 80)
+        )
       );
       allow delete: if isAdmin();
     }
@@ -278,12 +290,37 @@ service cloud.firestore {
             || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.teamKey == ''
             || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.teamKey == (request.resource.data.collegeId + '__' + request.resource.data.departmentId));
 
-      allow update: if isAdmin()
+      allow update: if (isAdmin()
         && request.resource.data.userId == resource.data.userId
         && request.resource.data.registrationId == resource.data.registrationId
         && request.resource.data.totalAmount == resource.data.totalAmount
         && request.resource.data.paymentStatus in ['pending', 'verified', 'rejected']
-        && request.resource.data.registrationStatus in ['pending', 'confirmed', 'approved', 'rejected', 'cancelled'];
+        && request.resource.data.registrationStatus in ['pending', 'confirmed', 'approved', 'rejected', 'cancelled'])
+        || (isOwner(resource.data.userId)
+          && resource.data.registrationStatus != 'cancelled'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'updatedAt'])
+          && request.resource.data.userId == resource.data.userId
+          && request.resource.data.registrationId == resource.data.registrationId
+          && request.resource.data.eventId == resource.data.eventId
+          && request.resource.data.collegeId == resource.data.collegeId
+          && request.resource.data.collegeName == resource.data.collegeName
+          && request.resource.data.departmentId == resource.data.departmentId
+          && request.resource.data.departmentName == resource.data.departmentName
+          && request.resource.data.allocationId == resource.data.allocationId
+          && request.resource.data.lotId == resource.data.lotId
+          && request.resource.data.lotName == resource.data.lotName
+          && request.resource.data.teamName == resource.data.teamName
+          && request.resource.data.dexusNumber == resource.data.dexusNumber
+          && request.resource.data.totalAmount == resource.data.totalAmount
+          && request.resource.data.paymentStatus == resource.data.paymentStatus
+          && request.resource.data.registrationStatus == resource.data.registrationStatus
+          && request.resource.data.transactionId == resource.data.transactionId
+          && request.resource.data.participantCount == resource.data.participantCount
+          && request.resource.data.members is list
+          && request.resource.data.members.size() == resource.data.members.size()
+          && isValidMember(request.resource.data.members[0])
+          && (request.resource.data.members.size() < 2 || isValidMember(request.resource.data.members[1]))
+          && (request.resource.data.members.size() < 3 || isValidMember(request.resource.data.members[2])));
 
       allow delete: if isAdmin();
     }

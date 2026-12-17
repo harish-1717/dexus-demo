@@ -30,7 +30,13 @@ import {
   sanitizeIndividualProgramme,
   getDepartmentConflictSpecs,
 } from '../utils/departmentEligibility';
-import { DEFAULT_EVENTS_SEED, DEFAULT_PAYMENT_SETTINGS, EVENTS } from '../data/symposiumData';
+import {
+  DEFAULT_EVENTS_SEED,
+  DEFAULT_PAYMENT_SETTINGS,
+  EVENT_ENQUIRY_CONTACTS,
+  EVENT_RICH_DETAILS,
+  EVENTS,
+} from '../data/symposiumData';
 import { allocateGlobalTeamLot, initializeLotPoolAdmin } from './lotAllocation';
 
 function requireDb() {
@@ -132,6 +138,22 @@ export async function fetchActiveDepartmentsByCollege(collegeId) {
     .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
 }
 
+const departmentCache = new Map();
+const departmentInFlight = new Map();
+
+export function invalidateDepartmentCache(collegeId = '') {
+  if (!collegeId) {
+    departmentCache.clear();
+    departmentInFlight.clear();
+    return;
+  }
+  for (const key of departmentCache.keys()) {
+    if (key.split('|').includes(collegeId)) {
+      departmentCache.delete(key);
+    }
+  }
+}
+
 export async function fetchDepartmentsForCollege({ collegeId = '', collegeName = '' } = {}) {
   if (!isFirebaseConfigured || !db) return [];
   const candidateIds = Array.from(
@@ -139,28 +161,47 @@ export async function fetchDepartmentsForCollege({ collegeId = '', collegeName =
   );
   if (candidateIds.length === 0) return [];
 
-  const snapshots = await Promise.all(
-    candidateIds.map((id) =>
-      getDocs(
-        query(
-          collection(db, 'departments'),
-          where('collegeId', '==', id),
-          where('active', '==', true)
+  const cacheKey = [...candidateIds].sort().join('|');
+  if (departmentCache.has(cacheKey)) {
+    return departmentCache.get(cacheKey);
+  }
+  if (departmentInFlight.has(cacheKey)) {
+    return departmentInFlight.get(cacheKey);
+  }
+
+  const fetchPromise = (async () => {
+    const snapshots = await Promise.all(
+      candidateIds.map((id) =>
+        getDocs(
+          query(
+            collection(db, 'departments'),
+            where('collegeId', '==', id),
+            where('active', '==', true)
+          )
         )
       )
-    )
-  );
+    );
 
-  const byId = new Map();
-  snapshots.forEach((snap) => {
-    snap.docs.forEach((d) => {
-      if (!byId.has(d.id)) {
-        byId.set(d.id, { id: d.id, ...d.data() });
-      }
+    const byId = new Map();
+    snapshots.forEach((snap) => {
+      snap.docs.forEach((d) => {
+        if (!byId.has(d.id)) {
+          byId.set(d.id, { id: d.id, ...d.data() });
+        }
+      });
     });
+
+    const result = Array.from(byId.values()).sort((a, b) =>
+      (a.name || '').localeCompare(b.name || '')
+    );
+    departmentCache.set(cacheKey, result);
+    return result;
+  })().finally(() => {
+    departmentInFlight.delete(cacheKey);
   });
 
-  return Array.from(byId.values()).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+  departmentInFlight.set(cacheKey, fetchPromise);
+  return fetchPromise;
 }
 
 export async function createCustomDepartmentForCollege({
@@ -274,6 +315,7 @@ export async function createCustomDepartmentForCollege({
   };
 
   await setDoc(docRef, payload);
+  invalidateDepartmentCache(resolvedCollegeId);
 
   return {
     id: docId,
@@ -317,10 +359,21 @@ export function normalizeEvent(docSnap) {
   const id = docSnap.id || data.id;
   const seedFallback = DEFAULT_EVENTS_SEED.find((e) => e.id === id) || {};
   const metaFallback = EVENTS.find((e) => e.id === id) || {};
+  const richDetails = EVENT_RICH_DETAILS[id] || {};
   const teamBased = Boolean(data.teamBased ?? seedFallback.teamBased ?? (data.maxMembers && data.maxMembers > 1));
   const minMembers = Math.max(1, Number(data.minMembers ?? seedFallback.minMembers) || 1);
   const maxMembers = Math.max(minMembers, Number(data.maxMembers ?? seedFallback.maxMembers) || 1);
+
+  // Preserve custom admin renames while upgrading the legacy DIGITAL DETECTIVES label to TREASURE HUNT
+  const rawName = String(data.name || '').trim();
+  const isLegacyTreasureHuntAlias =
+    id === 'digital-detectives' && rawName.toUpperCase() === 'DIGITAL DETECTIVES';
+  const resolvedName =
+    (!rawName || isLegacyTreasureHuntAlias ? richDetails.name || seedFallback.name : rawName) ||
+    'Untitled Event';
+
   const modeBadge =
+    richDetails.modeBadge ||
     data.modeBadge ||
     metaFallback.modeBadge ||
     seedFallback.modeBadge ||
@@ -330,6 +383,7 @@ export function normalizeEvent(docSnap) {
         : `Team · ${minMembers}–${maxMembers} Members`
       : 'Individual');
   const participationType =
+    richDetails.participationType ||
     data.participationType ||
     metaFallback.participationType ||
     seedFallback.participationType ||
@@ -337,15 +391,30 @@ export function normalizeEvent(docSnap) {
       ? `Team Event (${minMembers === maxMembers ? minMembers : `${minMembers}–${maxMembers}`} Members)`
       : 'Individual Participation');
 
+  // Ensure updated official descriptions/instructions surface cleanly even if Firestore holds pre-update seed docs
+  const isRichManagedNonDirector = Boolean(richDetails.id && id !== 'ai-director');
+  const resolvedShortDescription = isRichManagedNonDirector
+    ? richDetails.shortDescription || seedFallback.description || data.shortDescription || data.description || ''
+    : data.shortDescription || data.description || seedFallback.description || '';
+  const resolvedDescription = isRichManagedNonDirector
+    ? richDetails.shortDescription || seedFallback.description || data.description || ''
+    : data.description || data.shortDescription || seedFallback.description || '';
+  const resolvedRules = isRichManagedNonDirector
+    ? metaFallback.rules || seedFallback.rules || data.rules || []
+    : Array.isArray(data.rules) && data.rules.length > 0
+    ? data.rules
+    : seedFallback.rules || [];
+
   return {
     ...metaFallback,
     ...seedFallback,
     ...data,
+    ...richDetails,
     id,
-    name: data.name || seedFallback.name || 'Untitled Event',
+    name: resolvedName,
     category: data.category || seedFallback.category || 'Technical',
-    description: data.description || data.shortDescription || seedFallback.description || '',
-    shortDescription: data.shortDescription || data.description || seedFallback.description || '',
+    description: resolvedDescription,
+    shortDescription: resolvedShortDescription,
     registrationFee: Number(data.registrationFee ?? seedFallback.registrationFee ?? 200),
     pricingModel: (data.pricingModel || seedFallback.pricingModel) === 'per_team' ? 'per_team' : 'per_person',
     teamBased,
@@ -355,15 +424,23 @@ export function normalizeEvent(docSnap) {
     modeBadge,
     participationType,
     teamSizeNote: data.teamSizeNote || metaFallback.teamSizeNote || seedFallback.teamSizeNote || '',
-    subCategory: data.subCategory || seedFallback.subCategory || '',
+    subCategory: richDetails.subCategory || data.subCategory || seedFallback.subCategory || '',
     topics: Array.isArray(data.topics) && data.topics.length > 0 ? data.topics : metaFallback.topics || seedFallback.topics || [],
     topicsNote: data.topicsNote || metaFallback.topicsNote || seedFallback.topicsNote || '',
     image: data.image || seedFallback.image || '',
     fallbackImage: data.fallbackImage || seedFallback.fallbackImage || '',
     accentColor: data.accentColor || seedFallback.accentColor || '#04D2FD',
     secondaryColor: data.secondaryColor || seedFallback.secondaryColor || '#D946EF',
-    rules: Array.isArray(data.rules) && data.rules.length > 0 ? data.rules : seedFallback.rules || [],
-    highlights: Array.isArray(data.highlights) && data.highlights.length > 0 ? data.highlights : seedFallback.highlights || [],
+    rules: resolvedRules,
+    highlights: isRichManagedNonDirector
+      ? metaFallback.highlights || seedFallback.highlights || []
+      : Array.isArray(data.highlights) && data.highlights.length > 0
+      ? data.highlights
+      : seedFallback.highlights || [],
+    enquiries:
+      Array.isArray(richDetails.enquiries) && richDetails.enquiries.length > 0
+        ? richDetails.enquiries
+        : EVENT_ENQUIRY_CONTACTS,
   };
 }
 
@@ -1074,6 +1151,170 @@ export async function cancelUserRegistration(registrationDocId) {
     registrationStatus: 'cancelled',
     updatedAt: serverTimestamp(),
   });
+}
+
+/**
+ * Pure validation and payload builder for editing ONLY participant names.
+ * Trims names, rejects empty/short names, enforces ownership, and strictly
+ * preserves college, department, individualProgramme, lotName, teamName,
+ * events, registration IDs, and statuses.
+ */
+export function validateAndPlanParticipantNamesUpdate({
+  userId,
+  registrations = [],
+  participantEdits = [],
+}) {
+  if (!userId) {
+    throw new Error('You must be signed in to edit participant names.');
+  }
+
+  const activeRegistrations = (registrations || []).filter(
+    (reg) => reg && reg.registrationStatus !== 'cancelled'
+  );
+  if (activeRegistrations.length === 0) {
+    throw new Error('No active registrations found to update.');
+  }
+
+  for (const reg of activeRegistrations) {
+    if (reg.userId && reg.userId !== userId) {
+      throw new Error('You do not have permission to edit another team’s participant names.');
+    }
+  }
+
+  if (!Array.isArray(participantEdits) || participantEdits.length === 0) {
+    throw new Error('At least one participant is required.');
+  }
+
+  const normalizedEdits = participantEdits.map((item, idx) => {
+    const trimmedName = String(item?.name || '').trim().replace(/\s+/g, ' ');
+    if (!trimmedName) {
+      throw new Error(`Participant ${idx + 1} name cannot be empty.`);
+    }
+    if (trimmedName.length < 2) {
+      throw new Error(`Participant ${idx + 1} name must be at least 2 characters.`);
+    }
+    if (trimmedName.length > 80) {
+      throw new Error(`Participant ${idx + 1} name must be 80 characters or fewer.`);
+    }
+
+    return {
+      participantId: item?.participantId || '',
+      phone: item?.phone || '',
+      name: trimmedName,
+    };
+  });
+
+  const editByParticipantId = new Map();
+  const editByPhone = new Map();
+  normalizedEdits.forEach((edit) => {
+    if (edit.participantId) editByParticipantId.set(edit.participantId, edit);
+    if (edit.phone) editByPhone.set(edit.phone, edit);
+  });
+
+  const changedParticipantIds = new Set();
+
+  const registrationUpdates = activeRegistrations
+    .map((reg) => {
+      const regDocId = reg.id || reg.registrationId;
+      let regChanged = false;
+      const updatedMembers = (reg.members || []).map((member, mIdx) => {
+        const matchedEdit =
+          (member?.participantId && editByParticipantId.get(member.participantId)) ||
+          (member?.phone && editByPhone.get(member.phone)) ||
+          normalizedEdits[mIdx];
+
+        if (!matchedEdit) return member;
+
+        const prevName = String(member?.name || '').trim().replace(/\s+/g, ' ');
+        if (prevName !== matchedEdit.name) {
+          regChanged = true;
+          if (member?.participantId) {
+            changedParticipantIds.add(member.participantId);
+          }
+          if (matchedEdit.participantId) {
+            changedParticipantIds.add(matchedEdit.participantId);
+          }
+        }
+
+        return {
+          ...member,
+          name: matchedEdit.name,
+        };
+      });
+
+      if (!regChanged) return null;
+
+      return {
+        regDocId,
+        // Explicitly update ONLY members (with only member.name changed)
+        payload: {
+          members: updatedMembers,
+        },
+      };
+    })
+    .filter(Boolean);
+
+  return {
+    normalizedEdits,
+    registrationUpdates,
+    changedParticipantIds: Array.from(changedParticipantIds),
+  };
+}
+
+/**
+ * Updates ONLY participant names across existing registrations and student records
+ * while preserving college, department, individualProgramme, lotName, teamName,
+ * DEXUS number, event selections, and registration statuses.
+ */
+export async function updateTeamParticipantNames({
+  userId,
+  registrations = [],
+  participantEdits = [],
+}) {
+  requireDb();
+
+  const plan = validateAndPlanParticipantNamesUpdate({
+    userId,
+    registrations,
+    participantEdits,
+  });
+
+  if (plan.registrationUpdates.length === 0 && plan.changedParticipantIds.length === 0) {
+    return plan;
+  }
+
+  const batch = writeBatch(db);
+  const nowTs = serverTimestamp();
+
+  for (const regUpdate of plan.registrationUpdates) {
+    if (!regUpdate.regDocId) continue;
+    batch.update(doc(db, 'registrations', regUpdate.regDocId), {
+      members: regUpdate.payload.members,
+      updatedAt: nowTs,
+    });
+  }
+
+  // Update only changed student records owned by this user (name + updatedAt only)
+  const uniqueParticipantIds = plan.changedParticipantIds;
+  for (const pid of uniqueParticipantIds) {
+    const edit = plan.normalizedEdits.find((e) => e.participantId === pid);
+    if (!edit) continue;
+    const studentRef = doc(db, 'students', pid);
+    const studentSnap = await getDoc(studentRef);
+    if (
+      studentSnap.exists() &&
+      studentSnap.data()?.userId === userId &&
+      studentSnap.data()?.name !== edit.name
+    ) {
+      batch.update(studentRef, {
+        name: edit.name,
+        updatedAt: nowTs,
+      });
+    }
+  }
+
+  await batch.commit();
+  return plan;
 }
 
 // ============================================================================

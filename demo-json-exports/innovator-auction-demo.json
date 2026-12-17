@@ -1,0 +1,84 @@
+{
+  "eventId": "innovator-auction",
+  "eventName": "INNOVATOR AUCTION",
+  "exportedAt": "2026-12-17T13:30:00.000Z",
+  "totalTeams": 3,
+  "totalParticipants": 8,
+  "teams": [
+    {
+      "teamId": "ayya-nadar-janaki-ammal-college__computer-science",
+      "teamName": "PHOENIX",
+      "email": "phoenix.cs@anjac-demo.edu.in",
+      "college": "Ayya Nadar Janaki Ammal College, Sivakasi",
+      "programme": "Computer Science (B.Sc CS and M.Sc CS)",
+      "participants": [
+        {
+          "participantId": "PRT-IA1001",
+          "name": "Karthik Raja S",
+          "mobile": "9842156701",
+          "individualProgramme": "B.Sc CS"
+        },
+        {
+          "participantId": "PRT-IA1002",
+          "name": "Divya Bharathi M",
+          "mobile": "9842156702",
+          "individualProgramme": "M.Sc CS"
+        },
+        {
+          "participantId": "PRT-IA1003",
+          "name": "Sanjay Kumar V",
+          "mobile": "9842156703",
+          "individualProgramme": "B.Sc CS"
+        }
+      ]
+    },
+    {
+      "teamId": "fatima-college-madurai__data-science",
+      "teamName": "DRAGONS",
+      "email": "dragons.ds@fatima-demo.edu.in",
+      "college": "Fatima College, Madurai",
+      "programme": "Data Science (B.Sc DS and M.Sc DS)",
+      "participants": [
+        {
+          "participantId": "PRT-IA2001",
+          "name": "Nandhini Devi R",
+          "mobile": "9443218901",
+          "individualProgramme": "B.Sc DS"
+        },
+        {
+          "participantId": "PRT-IA2002",
+          "name": "Aishwarya Lakshmi P",
+          "mobile": "9443218902",
+          "individualProgramme": "M.Sc DS"
+        }
+      ]
+    },
+    {
+      "teamId": "thiagarajar-college-madurai__computer-applications",
+      "teamName": "TITANS",
+      "email": "titans.ca@tce-demo.edu.in",
+      "college": "Thiagarajar College, Madurai",
+      "programme": "Computer Applications (BCA and MCA)",
+      "participants": [
+        {
+          "participantId": "PRT-IA3001",
+          "name": "Praveen Kumar K",
+          "mobile": "9789045121",
+          "individualProgramme": "BCA"
+        },
+        {
+          "participantId": "PRT-IA3002",
+          "name": "Harini Priya T",
+          "mobile": "9789045122",
+          "individualProgramme": "MCA"
+        },
+        {
+          "participantId": "PRT-IA3003",
+          "name": "Gokulakrishnan N",
+          "mobile": "9789045123",
+          "individualProgramme": "MCA"
+        }
+      ]
+    }
+  ]
+}

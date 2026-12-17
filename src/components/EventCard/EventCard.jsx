@@ -1,8 +1,20 @@
 import { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowUpRight, CheckCircle2, Users, User, ArrowRight, GraduationCap } from 'lucide-react';
+import {
+  ArrowUpRight,
+  CheckCircle2,
+  Users,
+  User,
+  ArrowRight,
+  GraduationCap,
+  Clock,
+  Smartphone,
+  QrCode,
+  Code2,
+} from 'lucide-react';
 import { cardItem } from '../../animations/variants';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import EventEnquirySection from '../EventDetails/EventEnquirySection';
 
 export default function EventCard({
   event,
@@ -155,13 +167,59 @@ export default function EventCard({
             </div>
           </div>
 
-          {/* Event Title */}
+          {/* Event Title & Alternative Name */}
           <h3
             onClick={() => onOpenModal?.(event)}
             className="mt-2.5 cursor-pointer break-words font-display text-xl font-bold tracking-tight text-white transition-colors group-hover:text-cyan-300 sm:text-2xl"
           >
             {event.name}
           </h3>
+
+          {event.alternativeName && (
+            <p className="mt-1 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-indigo-300">
+              Alt: <span className="text-slate-200">{event.alternativeName}</span>
+            </p>
+          )}
+
+          {event.tagline && (
+            <p className="mt-1.5 font-serif text-sm italic text-cyan-200">
+              &ldquo;{event.tagline}&rdquo;
+            </p>
+          )}
+
+          {/* Duration / Special Highlight Badges */}
+          {(event.duration || event.writingDuration || event.bringRequirement || event.languageRestriction) && (
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {event.duration && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-cyan-200">
+                  <Clock className="h-3 w-3 shrink-0 text-cyan-300" />
+                  <span>{event.writingDuration ? `${event.duration} Overall` : event.duration}</span>
+                </span>
+              )}
+              {event.writingDuration && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/30 bg-amber-400/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-amber-200">
+                  <Clock className="h-3 w-3 shrink-0 text-amber-300" />
+                  <span>{event.writingDuration} Writing</span>
+                </span>
+              )}
+              {event.languageRestriction && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/35 bg-amber-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold text-amber-200">
+                  <Code2 className="h-3 w-3 shrink-0 text-amber-300" />
+                  <span>{event.languageRestriction}</span>
+                </span>
+              )}
+              {event.bringRequirement && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/30 bg-amber-400/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-amber-200">
+                  {event.bringRequirement.icon === 'qr' ? (
+                    <QrCode className="h-3 w-3 shrink-0 text-amber-300" />
+                  ) : (
+                    <Smartphone className="h-3 w-3 shrink-0 text-amber-300" />
+                  )}
+                  <span>{event.bringRequirement.badge}</span>
+                </span>
+              )}
+            </div>
+          )}
 
           {/* Short Readable Description */}
           <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
@@ -209,6 +267,8 @@ export default function EventCard({
                 ))}
               </ul>
             )}
+
+            <EventEnquirySection contacts={event.enquiries} compact />
           </div>
         </div>
 
