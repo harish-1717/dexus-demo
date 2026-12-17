@@ -21,6 +21,7 @@ import {
   Lock,
   Info,
   Pencil,
+  ExternalLink,
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useEvents } from '../../hooks/useEvents';
@@ -32,6 +33,15 @@ import IdentityRevealModal from '../../components/IdentityReveal/IdentityRevealM
 import TeamAuthPanel from '../../components/TeamAuthPanel/TeamAuthPanel';
 import LotEmblem from '../../components/LotEmblem/LotEmblem';
 import EditParticipantsModal from '../../components/EditParticipantsModal/EditParticipantsModal';
+
+const PYTHON_CLASH_PORTAL_URL = 'https://python-clash.anjac-datascience.workers.dev/';
+
+function isPythonClashEvent(reg) {
+  return (
+    reg?.eventId === 'python-clash' ||
+    (reg?.eventName || '').toLowerCase().includes('python clash')
+  );
+}
 
 function StatusBadge({ type, status }) {
   const s = (status || 'pending').toLowerCase();
@@ -551,16 +561,29 @@ export default function Dashboard() {
                   <Lock className="h-3.5 w-3.5" />
                   Registration Locked
                 </span>
-                {reg.registrationId && (
-                  <Link
-                    to={`/confirmation/${reg.registrationId}`}
-                    state={{ registration: reg }}
-                    className="inline-flex items-center gap-1 font-mono font-semibold text-cyan-300 transition hover:text-white"
-                  >
-                    View Pass
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                )}
+                <div className="flex flex-wrap items-center gap-3">
+                  {isPythonClashEvent(reg) && reg.registrationStatus !== 'cancelled' && (
+                    <a
+                      href={PYTHON_CLASH_PORTAL_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/10 px-3 py-1 font-mono text-xs font-bold text-amber-200 transition hover:border-amber-300 hover:bg-amber-400/20 hover:text-white"
+                    >
+                      Open Event Portal
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  )}
+                  {reg.registrationId && (
+                    <Link
+                      to={`/confirmation/${reg.registrationId}`}
+                      state={{ registration: reg }}
+                      className="inline-flex items-center gap-1 font-mono font-semibold text-cyan-300 transition hover:text-white"
+                    >
+                      View Pass
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  )}
+                </div>
               </div>
             </motion.article>
           ))}
