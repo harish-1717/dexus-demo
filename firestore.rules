@@ -422,6 +422,12 @@ service cloud.firestore {
         && request.resource.data.resolved == false;
     }
 
+    // Event Result Summaries & Event Results (collection names contain spaces, so match via segment variable)
+    match /{collectionName}/{docId} {
+      allow read: if isAdmin() && collectionName in ['event result summaries', 'event results'];
+      allow write: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

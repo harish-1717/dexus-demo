@@ -15,6 +15,7 @@ import {
   LogOut,
   Menu,
   X,
+  Trophy,
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { getFriendlyAuthError } from '../../firebase/auth';
@@ -24,6 +25,7 @@ import {
   fetchAllStudentsAdmin,
   seedInitialDataAdmin,
   fetchGlobalLotOverviewAdmin,
+  fetchResultsDashboardDataAdmin,
 } from '../../services/adminService';
 import { invalidateEventsCache } from '../../hooks/useEvents';
 import AdminOverview from './components/AdminOverview';
@@ -32,12 +34,14 @@ import AdminLotArena from './components/AdminLotArena';
 import AdminParticipants from './components/AdminParticipants';
 import AdminPdfExport from './components/AdminPdfExport';
 import { AdminReports } from './components/AdminReportsSettings';
+import AdminResultsSection from './components/results/AdminResultsSection';
 
 const TABS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'registrations', label: 'Registrations', icon: Ticket },
   { id: 'lots', label: 'Lot Arena', icon: Shield },
   { id: 'participants', label: 'Participants', icon: Users },
+  { id: 'results', label: 'Results & Rankings', icon: Trophy },
   { id: 'pdf-export', label: 'PDF Export', icon: FileText },
   { id: 'reports', label: 'Reports & Export', icon: FileSpreadsheet },
 ];
@@ -70,6 +74,15 @@ export default function Admin() {
   const [students, setStudents] = useState([]);
   const [registrations, setRegistrations] = useState([]);
   const [lotOverview, setLotOverview] = useState(null);
+
+  const [resultsData, setResultsData] = useState({
+    summaries: [],
+    results: [],
+    fetchedAt: '',
+    loadedOnce: false,
+  });
+  const [resultsLoading, setResultsLoading] = useState(false);
+  const [resultsError, setResultsError] = useState('');
 
   const colleges = useMemo(() => {
     const map = new Map();
@@ -122,6 +135,39 @@ export default function Admin() {
       loadAllAdminData();
     }
   }, [hasAdminAccess, isFirebaseConfigured, loadAllAdminData]);
+
+  const loadResultsData = useCallback(async () => {
+    if (!hasAdminAccess || !isFirebaseConfigured) return;
+    setResultsLoading(true);
+    setResultsError('');
+    try {
+      const data = await fetchResultsDashboardDataAdmin();
+      setResultsData({
+        summaries: data.summaries,
+        results: data.results,
+        fetchedAt: data.fetchedAt,
+        loadedOnce: true,
+      });
+    } catch (err) {
+      setResultsError(err.message || 'Failed to load event results from Firestore.');
+      setResultsData((prev) => ({ ...prev, loadedOnce: true }));
+    } finally {
+      setResultsLoading(false);
+    }
+  }, [hasAdminAccess, isFirebaseConfigured]);
+
+  // Lazy-fetch results only when the Results & Rankings tab is opened for the first time
+  useEffect(() => {
+    if (
+      activeTab === 'results' &&
+      hasAdminAccess &&
+      isFirebaseConfigured &&
+      !resultsData.loadedOnce &&
+      !resultsLoading
+    ) {
+      loadResultsData();
+    }
+  }, [activeTab, hasAdminAccess, isFirebaseConfigured, resultsData.loadedOnce, resultsLoading, loadResultsData]);
 
   const handleSeedData = async () => {
     setSeeding(true);
@@ -396,6 +442,19 @@ export default function Admin() {
                     dataLoading={dataLoading}
                     dataError={dataError}
                     onRefresh={loadAllAdminData}
+                  />
+                )}
+                {activeTab === 'results' && (
+                  <AdminResultsSection
+                    events={events}
+                    registrations={registrations}
+                    lotAllocations={lotOverview?.allocations || []}
+                    summaries={resultsData.summaries}
+                    results={resultsData.results}
+                    resultsLoading={resultsLoading}
+                    resultsError={resultsError}
+                    resultsFetchedAt={resultsData.fetchedAt}
+                    onRefreshResults={loadResultsData}
                   />
                 )}
                 {activeTab === 'pdf-export' && (

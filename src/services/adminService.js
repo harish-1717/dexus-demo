@@ -18,6 +18,8 @@ import {
   fetchPaymentSettings,
   updatePaymentSettingsAdmin,
   seedInitialDataAdmin,
+  fetchEventResultSummariesAdmin,
+  fetchEventResultsAdmin,
 } from '../firebase/firestore';
 import {
   initializeLotPoolAdmin,
@@ -121,6 +123,32 @@ export async function exportEventParticipantsJsonAdmin({ event }) {
     event,
     ...sourceData,
   });
+}
+
+/**
+ * Fetches both `event result summaries` and `event results` once in parallel
+ * for the Admin Results & Rankings dashboard (read-only).
+ */
+export async function fetchResultsDashboardDataAdmin() {
+  const currentUser = auth?.currentUser;
+  if (!currentUser) {
+    throw new Error('Administrator sign-in is required to view event results.');
+  }
+  const authorized = await checkIsAdmin(currentUser);
+  if (!authorized) {
+    throw new Error('Unauthorized: only approved DEXUS administrators may view results.');
+  }
+
+  const [summaries, results] = await Promise.all([
+    fetchEventResultSummariesAdmin(),
+    fetchEventResultsAdmin(),
+  ]);
+
+  return {
+    summaries,
+    results,
+    fetchedAt: new Date().toISOString(),
+  };
 }
 
 export {

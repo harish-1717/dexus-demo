@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "vitest run tests/validators.test.js tests/csvExport.test.js tests/api.test.js tests/lotAllocation.test.js tests/teamAuth.test.js tests/combinedItEligibility.test.js tests/departmentDropdown.test.js tests/eventParticipantsExport.test.js tests/eventDetailsData.test.js tests/editParticipantDetails.test.js",
+    "test": "vitest run tests/validators.test.js tests/csvExport.test.js tests/api.test.js tests/lotAllocation.test.js tests/teamAuth.test.js tests/combinedItEligibility.test.js tests/departmentDropdown.test.js tests/eventParticipantsExport.test.js tests/eventDetailsData.test.js tests/editParticipantDetails.test.js tests/adminParticipantsAndPdf.test.js tests/resultsData.test.js",
     "test:rules": "npx firebase-tools emulators:exec --only firestore \"npx vitest run tests/firestore.rules.test.js\""
   },
   "dependencies": {

@@ -1493,3 +1493,23 @@ export async function seedInitialDataAdmin(adminUid) {
   // 3. Ensure global 30-lot pool is initialized if missing
   await initializeLotPoolAdmin();
 }
+
+/**
+ * Read-only fetch of all documents in `event result summaries`.
+ * Returns an empty array if the collection does not exist or has no documents.
+ */
+export async function fetchEventResultSummariesAdmin() {
+  requireDb();
+  const snap = await getDocs(collection(db, 'event result summaries'));
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+}
+
+/**
+ * Read-only fetch of all documents in `event results`.
+ * Returns an empty array if the collection does not exist or has no documents.
+ */
+export async function fetchEventResultsAdmin() {
+  requireDb();
+  const snap = await getDocs(collection(db, 'event results'));
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+}
