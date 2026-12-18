@@ -139,10 +139,25 @@ export async function fetchResultsDashboardDataAdmin() {
     throw new Error('Unauthorized: only approved DEXUS administrators may view results.');
   }
 
-  const [summaries, results] = await Promise.all([
+  const [summariesSettled, resultsSettled] = await Promise.allSettled([
     fetchEventResultSummariesAdmin(),
     fetchEventResultsAdmin(),
   ]);
+
+  const errors = [];
+  const summaries = summariesSettled.status === 'fulfilled' ? summariesSettled.value : [];
+  if (summariesSettled.status === 'rejected') {
+    errors.push(`event result summaries: ${summariesSettled.reason?.message || 'Read failed'}`);
+  }
+
+  const results = resultsSettled.status === 'fulfilled' ? resultsSettled.value : [];
+  if (resultsSettled.status === 'rejected') {
+    errors.push(`event results: ${resultsSettled.reason?.message || 'Read failed'}`);
+  }
+
+  if (errors.length === 2) {
+    throw new Error(errors.join(' | '));
+  }
 
   if (import.meta.env.DEV) {
     const sanitizeSample = (doc) => {
@@ -164,7 +179,7 @@ export async function fetchResultsDashboardDataAdmin() {
       return clone;
     };
 
-    console.groupCollapsed('[DEXUS Results Diagnostic] Firestore Fetch');
+    console.group('[DEXUS Results Diagnostic] Firestore Fetch');
     console.log('Connected Firebase projectId:', app?.options?.projectId || 'unknown');
     console.log('Collections read:', ['event result summaries', 'event results']);
     console.log('event result summaries count:', summaries.length, 'IDs:', summaries.map((d) => d.id));
@@ -183,6 +198,7 @@ export async function fetchResultsDashboardDataAdmin() {
   return {
     summaries,
     results,
+    warning: errors.length > 0 ? errors.join(' | ') : '',
     fetchedAt: new Date().toISOString(),
   };
 }

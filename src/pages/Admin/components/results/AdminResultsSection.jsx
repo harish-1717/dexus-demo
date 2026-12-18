@@ -74,6 +74,10 @@ export default function AdminResultsSection({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            <span className="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] text-slate-300">
+              Summaries: <strong className="text-white">{summaries.length}</strong> · Results:{' '}
+              <strong className="text-white">{results.length}</strong>
+            </span>
             {resultsFetchedAt && (
               <span className="font-mono text-[11px] text-slate-400">
                 Synced {new Date(resultsFetchedAt).toLocaleTimeString('en-IN', { timeStyle: 'short' })}

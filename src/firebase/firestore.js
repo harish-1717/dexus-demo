@@ -1494,22 +1494,51 @@ export async function seedInitialDataAdmin(adminUid) {
   await initializeLotPoolAdmin();
 }
 
+async function fetchFirstNonEmptyCollection(names) {
+  let primaryDocs = [];
+  for (let i = 0; i < names.length; i += 1) {
+    const colName = names[i];
+    try {
+      const snap = await getDocs(collection(db, colName));
+      if (!snap.empty) {
+        if (import.meta.env.DEV) {
+          console.info(`[DEXUS Results Diagnostic] Matched collection "${colName}" (${snap.size} docs)`);
+        }
+        return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      }
+      if (i === 0) primaryDocs = [];
+    } catch (err) {
+      // Only rethrow if the primary collection name itself failed
+      if (i === 0) throw err;
+    }
+  }
+  return primaryDocs;
+}
+
 /**
- * Read-only fetch of all documents in `event result summaries`.
+ * Read-only fetch of all documents in `event result summaries` (with common naming fallbacks).
  * Returns an empty array if the collection does not exist or has no documents.
  */
 export async function fetchEventResultSummariesAdmin() {
   requireDb();
-  const snap = await getDocs(collection(db, 'event result summaries'));
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  return fetchFirstNonEmptyCollection([
+    'event result summaries',
+    'event_result_summaries',
+    'event-result-summaries',
+    'eventResultSummaries',
+  ]);
 }
 
 /**
- * Read-only fetch of all documents in `event results`.
+ * Read-only fetch of all documents in `event results` (with common naming fallbacks).
  * Returns an empty array if the collection does not exist or has no documents.
  */
 export async function fetchEventResultsAdmin() {
   requireDb();
-  const snap = await getDocs(collection(db, 'event results'));
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  return fetchFirstNonEmptyCollection([
+    'event results',
+    'event_results',
+    'event-results',
+    'eventResults',
+  ]);
 }

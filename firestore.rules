@@ -422,9 +422,18 @@ service cloud.firestore {
         && request.resource.data.resolved == false;
     }
 
-    // Event Result Summaries & Event Results (collection names contain spaces, so match via segment variable)
+    // Event Result Summaries & Event Results (supports spaces, underscores, hyphens, or camelCase)
     match /{collectionName}/{docId} {
-      allow read: if isAdmin() && collectionName in ['event result summaries', 'event results'];
+      allow read: if isAdmin() && collectionName in [
+        'event result summaries',
+        'event results',
+        'event_result_summaries',
+        'event_results',
+        'event-result-summaries',
+        'event-results',
+        'eventResultSummaries',
+        'eventResults'
+      ];
       allow write: if false;
     }
 

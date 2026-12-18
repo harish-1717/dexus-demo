@@ -155,6 +155,9 @@ export default function Admin() {
         fetchedAt: data.fetchedAt,
         loadedOnce: true,
       });
+      if (data.warning) {
+        setResultsError(data.warning);
+      }
     } catch (err) {
       setResultsError(err.message || 'Failed to load event results from Firestore.');
       setResultsData((prev) => ({ ...prev, loadedOnce: true }));
