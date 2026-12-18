@@ -27,7 +27,7 @@ import {
   manualAllocateLotAdmin,
   reassignLotAdmin,
 } from '../firebase/lotAllocation';
-import { auth } from '../firebase/firebase';
+import { auth, app } from '../firebase/firebase';
 import { checkIsAdmin } from '../firebase/auth';
 import { buildEventParticipantsExport } from '../utils/eventParticipantsExport';
 
@@ -143,6 +143,42 @@ export async function fetchResultsDashboardDataAdmin() {
     fetchEventResultSummariesAdmin(),
     fetchEventResultsAdmin(),
   ]);
+
+  if (import.meta.env.DEV) {
+    const sanitizeSample = (doc) => {
+      if (!doc || typeof doc !== 'object') return doc;
+      const clone = { ...doc };
+      if (Array.isArray(clone.members)) {
+        clone.members = clone.members.map((m, idx) => ({
+          name: m?.name ? `[Member ${idx + 1}]` : '',
+          individualProgramme: m?.individualProgramme || m?.programme || '',
+        }));
+      }
+      if (clone.registration && typeof clone.registration === 'object') {
+        clone.registration = {
+          ...clone.registration,
+          email: clone.registration.email ? '[REDACTED]' : undefined,
+          phone: clone.registration.phone ? '[REDACTED]' : undefined,
+        };
+      }
+      return clone;
+    };
+
+    console.groupCollapsed('[DEXUS Results Diagnostic] Firestore Fetch');
+    console.log('Connected Firebase projectId:', app?.options?.projectId || 'unknown');
+    console.log('Collections read:', ['event result summaries', 'event results']);
+    console.log('event result summaries count:', summaries.length, 'IDs:', summaries.map((d) => d.id));
+    if (summaries[0]) {
+      console.log('Summary field names:', Object.keys(summaries[0]));
+      console.log('Sample summary:', sanitizeSample(summaries[0]));
+    }
+    console.log('event results count:', results.length, 'IDs:', results.map((d) => d.id));
+    if (results[0]) {
+      console.log('Result field names:', Object.keys(results[0]));
+      console.log('Sample result (redacted):', sanitizeSample(results[0]));
+    }
+    console.groupEnd();
+  }
 
   return {
     summaries,

@@ -271,4 +271,75 @@ describe('Results & Championship Rankings Engine', () => {
     expect(model.overviewStats.totalAwardPointsDistributed).toBe(30);
     expect(model.eventOverviews.find((e) => e.eventId === 'python-clash').results).toHaveLength(60);
   });
+
+  it('normalizes nested registration, judging, award, and summary structures accurately', () => {
+    const model = buildResultsDashboardModel({
+      summaries: [
+        {
+          id: 'python-clash',
+          eventId: 'python-clash',
+          eventName: 'Python Clash',
+          totals: { participatingTeams: 2, scoredTeams: 2, awardPoints: 30 },
+          winners: { firstPlace: 'PHOENIX', secondPlace: 'METEORS' },
+          confirmationStatus: 'Confirmed',
+        },
+      ],
+      results: [
+        {
+          id: 'pc-phoenix',
+          eventId: 'python-clash',
+          eventName: 'Python Clash',
+          teamName: 'PHOENIX',
+          teamKey: 'anjac__ds',
+          registration: {
+            collegeName: 'ANJAC, Sivakasi',
+            department: 'Data Science',
+          },
+          members: [
+            { name: 'Arun', email: 'arun@example.com', individualProgramme: 'B.Sc DS' },
+          ],
+          judging: {
+            judgeScore: 96,
+            maxJudgeScore: 100,
+            rank: 1,
+            scoringStatus: 'Evaluated',
+            completedAt: '2026-12-17T10:15:00.000Z',
+            questionScores: [
+              {
+                questionTitle: 'Q1: Array Merge',
+                judgeScore: 50,
+                maxJudgeScore: 50,
+                testCaseMarks: 30,
+                timeComplexityMarks: 10,
+                spaceComplexityMarks: 5,
+                explanationMarks: 5,
+              },
+            ],
+          },
+          award: {
+            prizePosition: 'First Place',
+            overallPoints: 20,
+            confirmationStatus: 'Confirmed',
+            confirmedAt: '2026-12-17T11:00:00.000Z',
+          },
+        },
+      ],
+    });
+
+    const pythonEv = model.eventOverviews.find((e) => e.eventId === 'python-clash');
+    expect(pythonEv.results).toHaveLength(1);
+    const r = pythonEv.results[0];
+    expect(r.collegeName).toBe('ANJAC, Sivakasi');
+    expect(r.department).toBe('Data Science');
+    expect(r.judgeScore).toBe(96);
+    expect(r.maxJudgeScore).toBe(100);
+    expect(r.rank).toBe(1);
+    expect(r.scoringStatus).toBe('Evaluated');
+    expect(r.prizePosition).toBe('First Place');
+    expect(r.overallPoints).toBe(20);
+    expect(r.isConfirmed).toBe(true);
+    expect(r.questionScores).toHaveLength(1);
+    expect(r.questionScores[0].testCaseMarks).toBe(30);
+    expect(model.overallRankings[0].totalAwardPoints).toBe(20);
+  });
 });

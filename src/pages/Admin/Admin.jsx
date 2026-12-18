@@ -18,6 +18,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import { app as firebaseApp } from '../../firebase/firebase';
 import { getFriendlyAuthError } from '../../firebase/auth';
 import {
   getAdminRegistrations,
@@ -129,6 +130,12 @@ export default function Admin() {
       setDataLoading(false);
     }
   }, [hasAdminAccess, isFirebaseConfigured]);
+
+  useEffect(() => {
+    if (import.meta.env.DEV) {
+      console.info('[DEXUS Admin] Active Firebase projectId:', firebaseApp?.options?.projectId || 'not-configured');
+    }
+  }, []);
 
   useEffect(() => {
     if (hasAdminAccess && isFirebaseConfigured) {

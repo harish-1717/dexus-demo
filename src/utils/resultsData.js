@@ -87,32 +87,87 @@ function normalizeQuestionScore(q, idx) {
   };
 }
 
+function resolveCanonicalEventId(rawEventId, rawEventName, eventNameMap = new Map()) {
+  const idClean = safeText(rawEventId);
+  if (idClean && eventNameMap.has(idClean)) return idClean;
+
+  const slug = (val) =>
+    safeText(val)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+
+  const idSlug = slug(idClean);
+  if (idSlug && eventNameMap.has(idSlug)) return idSlug;
+
+  const nameSlug = slug(rawEventName);
+  if (nameSlug && eventNameMap.has(nameSlug)) return nameSlug;
+
+  for (const [evId, evName] of eventNameMap.entries()) {
+    if (slug(evName) === nameSlug && nameSlug) return evId;
+  }
+
+  return idClean || nameSlug || '';
+}
+
 /**
  * Normalizes a single document from `event results`.
+ * Supports both root-level fields and nested `registration`, `judging`, and `award` objects.
  */
 export function normalizeEventResult(doc, eventNameMap = new Map()) {
   if (!doc || typeof doc !== 'object') return null;
 
-  const eventId = safeText(doc.eventId || doc.event?.id || doc.eventSlug);
+  const rawEventId = safeText(doc.eventId || doc.event?.id || doc.eventSlug);
+  const rawEventName = safeText(doc.eventName || doc.event?.name);
+  const eventId = resolveCanonicalEventId(rawEventId, rawEventName, eventNameMap);
   const resolvedEventName =
-    safeText(doc.eventName || doc.event?.name) ||
-    eventNameMap.get(eventId) ||
-    eventId ||
-    'Unknown Event';
+    rawEventName || eventNameMap.get(eventId) || eventId || 'Unknown Event';
 
-  const teamName = safeText(doc.teamName || doc.lotName || doc.team?.teamName || doc.team?.name);
-  const teamKey = safeText(doc.teamKey || doc.teamId || doc.allocationId || doc.team?.teamKey);
-  const collegeName = safeText(doc.collegeName || doc.college || doc.team?.collegeName || doc.team?.college);
+  const reg = doc.registration && typeof doc.registration === 'object' ? doc.registration : {};
+  const judging = doc.judging && typeof doc.judging === 'object' ? doc.judging : {};
+  const award = doc.award && typeof doc.award === 'object' ? doc.award : {};
+  const teamObj = doc.team && typeof doc.team === 'object' ? doc.team : {};
+
+  const teamName = safeText(
+    doc.teamName || reg.teamName || reg.lotName || doc.lotName || teamObj.teamName || teamObj.name
+  );
+  const teamKey = safeText(
+    doc.teamKey || reg.teamKey || reg.allocationId || doc.teamId || doc.allocationId || teamObj.teamKey
+  );
+  const collegeName = safeText(
+    reg.collegeName || reg.college || doc.collegeName || doc.college || teamObj.collegeName || teamObj.college
+  );
   const department = safeText(
-    doc.department || doc.departmentName || doc.programme || doc.team?.department || doc.team?.departmentName
+    reg.department ||
+      reg.departmentName ||
+      reg.programme ||
+      doc.department ||
+      doc.departmentName ||
+      doc.programme ||
+      teamObj.department ||
+      teamObj.departmentName
   );
 
-  const rank = safeNumber(doc.rank ?? doc.position ?? doc.award?.rank);
-  const judgeScore = safeNumber(doc.judgeScore ?? doc.totalScore ?? doc.score);
-  const maxJudgeScore = safeNumber(doc.maxJudgeScore ?? doc.maxScore ?? doc.totalMaxScore);
+  const rank = safeNumber(judging.rank ?? doc.rank ?? doc.position ?? award.rank);
+  const judgeScore = safeNumber(
+    judging.judgeScore ??
+      judging.totalScore ??
+      judging.score ??
+      doc.judgeScore ??
+      doc.totalScore ??
+      doc.score
+  );
+  const maxJudgeScore = safeNumber(
+    judging.maxJudgeScore ??
+      judging.maxScore ??
+      judging.totalMaxScore ??
+      doc.maxJudgeScore ??
+      doc.maxScore ??
+      doc.totalMaxScore
+  );
 
   const rawPrize = safeText(
-    doc.prizePosition || doc.award?.prizePosition || doc.award?.position || doc.positionLabel
+    award.prizePosition || award.position || doc.prizePosition || doc.positionLabel
   );
   const isFirstPlace =
     rank === 1 ||
@@ -124,29 +179,38 @@ export function normalizeEventResult(doc, eventNameMap = new Map()) {
     rawPrize || (isFirstPlace ? 'First Place' : isSecondPlace ? 'Second Place' : 'Participant');
 
   // Source of truth for award points is stored `award.overallPoints` (never judgeScore).
-  const overallPoints = safeNumber(doc.award?.overallPoints ?? doc.overallPoints, 0) || 0;
+  const overallPoints = safeNumber(award.overallPoints ?? doc.overallPoints, 0) || 0;
 
   const confirmationStatus = safeText(
-    doc.confirmationStatus ||
-      doc.award?.confirmationStatus ||
+    award.confirmationStatus ||
+      doc.confirmationStatus ||
       doc.winnerConfirmationStatus ||
-      (doc.confirmed === true || doc.award?.confirmed === true ? 'Confirmed' : 'Pending'),
+      (award.confirmed === true || doc.confirmed === true ? 'Confirmed' : 'Pending'),
     'Pending'
   );
 
-  const scoringStatus = safeText(doc.scoringStatus || doc.status, 'Completed');
+  const scoringStatus = safeText(
+    judging.scoringStatus || judging.status || doc.scoringStatus || doc.status,
+    'Completed'
+  );
   const membersRaw = Array.isArray(doc.members)
     ? doc.members
-    : Array.isArray(doc.participants)
-      ? doc.participants
-      : [];
+    : Array.isArray(reg.members)
+      ? reg.members
+      : Array.isArray(doc.participants)
+        ? doc.participants
+        : [];
   const members = membersRaw.map(normalizeMember);
 
-  const questionsRaw = Array.isArray(doc.questionScores)
-    ? doc.questionScores
-    : Array.isArray(doc.questions)
-      ? doc.questions
-      : [];
+  const questionsRaw = Array.isArray(judging.questionScores)
+    ? judging.questionScores
+    : Array.isArray(judging.questions)
+      ? judging.questions
+      : Array.isArray(doc.questionScores)
+        ? doc.questionScores
+        : Array.isArray(doc.questions)
+          ? doc.questions
+          : [];
   const questionScores = questionsRaw.map(normalizeQuestionScore).filter(Boolean);
 
   return {
@@ -170,8 +234,8 @@ export function normalizeEventResult(doc, eventNameMap = new Map()) {
     overallPoints,
     confirmationStatus,
     isConfirmed: /confirm|verified|published/i.test(confirmationStatus),
-    completedAt: formatResultTimestamp(doc.completedAt || doc.submittedAt),
-    confirmedAt: formatResultTimestamp(doc.confirmedAt || doc.award?.confirmedAt),
+    completedAt: formatResultTimestamp(judging.completedAt || doc.completedAt || doc.submittedAt),
+    confirmedAt: formatResultTimestamp(award.confirmedAt || doc.confirmedAt),
   };
 }
 
@@ -180,27 +244,53 @@ export function normalizeEventResult(doc, eventNameMap = new Map()) {
  */
 export function normalizeEventSummary(doc, eventNameMap = new Map()) {
   if (!doc || typeof doc !== 'object') return null;
-  const eventId = safeText(doc.eventId || doc.id);
+  const rawEventId = safeText(doc.eventId || doc.event?.id || doc.id);
+  const rawEventName = safeText(doc.eventName || doc.event?.name);
+  const eventId = resolveCanonicalEventId(rawEventId, rawEventName, eventNameMap);
   const eventName =
-    safeText(doc.eventName) || eventNameMap.get(eventId) || eventId || 'Unknown Event';
+    rawEventName || eventNameMap.get(eventId) || eventId || 'Unknown Event';
+
+  const winners = doc.winners && typeof doc.winners === 'object' ? doc.winners : {};
+  const totals = doc.totals && typeof doc.totals === 'object' ? doc.totals : {};
+  const stats = doc.stats && typeof doc.stats === 'object' ? doc.stats : {};
 
   const firstPlaceWinner = extractWinnerName(
-    doc.firstPlaceWinner || doc.firstPlace || doc.winners?.first
+    doc.firstPlaceWinner || doc.firstPlace || winners.firstPlace || winners.first
   );
   const secondPlaceWinner = extractWinnerName(
-    doc.secondPlaceWinner || doc.secondPlace || doc.winners?.second
+    doc.secondPlaceWinner || doc.secondPlace || winners.secondPlace || winners.second
   );
 
   return {
     id: safeText(doc.id, eventId),
     eventId,
     eventName,
-    totalParticipatingTeams: safeNumber(doc.totalParticipatingTeams ?? doc.totalTeams, 0) || 0,
-    totalScoredTeams: safeNumber(doc.totalScoredTeams ?? doc.scoredTeams, 0) || 0,
+    totalParticipatingTeams:
+      safeNumber(
+        doc.totalParticipatingTeams ??
+          doc.totalTeams ??
+          totals.participatingTeams ??
+          stats.totalParticipatingTeams,
+        0
+      ) || 0,
+    totalScoredTeams:
+      safeNumber(
+        doc.totalScoredTeams ??
+          doc.scoredTeams ??
+          totals.scoredTeams ??
+          stats.totalScoredTeams,
+        0
+      ) || 0,
     firstPlaceWinner,
     secondPlaceWinner,
     totalAwardPoints:
-      safeNumber(doc.totalAwardPoints ?? doc.totalPointsDistributed ?? doc.awardPointsDistributed, 0) || 0,
+      safeNumber(
+        doc.totalAwardPoints ??
+          doc.totalPointsDistributed ??
+          doc.awardPointsDistributed ??
+          totals.awardPoints,
+        0
+      ) || 0,
     confirmationStatus: safeText(
       doc.confirmationStatus || doc.resultStatus || doc.status,
       'Published'
@@ -567,6 +657,18 @@ export function buildResultsDashboardModel({
           totalAwardPoints: overallRankings[0].totalAwardPoints,
         }
       : null;
+
+  if (import.meta.env?.DEV) {
+    console.info('[DEXUS Results Diagnostic] Derived Dashboard Model:', {
+      validEventSummaries: normalizedSummaries.length,
+      validTeamResults: enrichedResults.length,
+      eventsWithResults,
+      totalParticipatingTeams,
+      totalConfirmedWinners,
+      totalAwardPointsDistributed,
+      highestScoringTeam,
+    });
+  }
 
   return {
     overviewStats: {
