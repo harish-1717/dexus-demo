@@ -6,6 +6,7 @@ import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { AuthProvider } from './hooks/useAuth';
+import { ThemeProvider } from './hooks/useTheme';
 import { useReducedMotion } from './hooks/useReducedMotion';
 import AnimatedBackground from './components/AnimatedBackground/AnimatedBackground';
 import Loader from './components/Loader/Loader';
@@ -85,7 +86,7 @@ function AppShell() {
   }, [isAdminRoute, prefersReduced]);
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-[#06070B] text-slate-100">
+    <div className="relative min-h-screen overflow-x-hidden bg-[#F3F5F9] text-slate-900 dark:bg-[#06070B] dark:text-slate-100">
       {!isAdminRoute && <Loader onComplete={() => setLoaderFinished(true)} />}
       <AnimatedBackground />
       <ScrollToHashOrTop />
@@ -128,11 +129,13 @@ function AppShell() {
 export default function App() {
   return (
     <MotionConfig reducedMotion="user">
-      <AuthProvider>
-        <BrowserRouter>
-          <AppShell />
-        </BrowserRouter>
-      </AuthProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <BrowserRouter>
+            <AppShell />
+          </BrowserRouter>
+        </AuthProvider>
+      </ThemeProvider>
     </MotionConfig>
   );
 }

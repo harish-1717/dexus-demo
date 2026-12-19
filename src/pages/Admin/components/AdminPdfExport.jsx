@@ -92,10 +92,10 @@ export default function AdminPdfExport({
           <FileText className="h-3.5 w-3.5" />
           Official A4 Participant Sheet
         </div>
-        <h2 className="mt-2.5 font-display text-xl font-bold text-white sm:text-2xl">
+        <h2 className="mt-2.5 font-display text-xl font-bold text-slate-900 dark:text-white sm:text-2xl">
           PDF Export
         </h2>
-        <p className="mt-1 text-xs text-slate-300 sm:text-sm">
+        <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 sm:text-sm">
           Select a DEXUS event to preview its participant registration list and download a print-ready A4 PDF.
         </p>
 
@@ -127,7 +127,7 @@ export default function AdminPdfExport({
             type="button"
             onClick={handleDownloadPdf}
             disabled={!selectedEvent || eventData.teams.length === 0 || downloading}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#04D2FD] via-[#7C3AED] to-[#D946EF] px-6 py-3 text-sm font-bold text-white shadow-glow-cyan transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45 md:w-auto"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#04D2FD] via-[#7C3AED] to-[#D946EF] px-6 py-3 text-sm font-bold text-slate-900 dark:text-white shadow-glow-cyan transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45 md:w-auto"
           >
             {downloading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -139,14 +139,14 @@ export default function AdminPdfExport({
         </div>
 
         {downloadError && (
-          <div className="mt-4 flex items-center gap-2 rounded-xl border border-rose-400/40 bg-rose-500/10 p-3 text-xs text-rose-200">
+          <div className="mt-4 flex items-center gap-2 rounded-xl border border-rose-400/40 bg-rose-500/10 p-3 text-xs text-rose-700 dark:text-rose-200">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{downloadError}</span>
           </div>
         )}
 
         {downloadSuccess && (
-          <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-400/40 bg-emerald-500/10 p-3 text-xs text-emerald-200">
+          <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-400/40 bg-emerald-500/10 p-3 text-xs text-emerald-700 dark:text-emerald-200">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             <span>{downloadSuccess}</span>
           </div>
@@ -155,7 +155,7 @@ export default function AdminPdfExport({
 
       {/* Data Error */}
       {dataError && (
-        <div className="flex items-center gap-3 rounded-2xl border border-rose-400/40 bg-rose-500/10 p-4 text-xs text-rose-200">
+        <div className="flex items-center gap-3 rounded-2xl border border-rose-400/40 bg-rose-500/10 p-4 text-xs text-rose-700 dark:text-rose-200">
           <AlertCircle className="h-4 w-4 shrink-0" />
           <span>{dataError}</span>
         </div>
@@ -164,8 +164,8 @@ export default function AdminPdfExport({
       {/* States */}
       {dataLoading && registrations.length === 0 ? (
         <div className="dexus-glass flex flex-col items-center justify-center rounded-3xl p-12 text-center">
-          <Loader2 className="h-8 w-8 animate-spin text-[#04D2FD]" />
-          <p className="mt-3 text-sm font-medium text-slate-300">
+          <Loader2 className="h-8 w-8 animate-spin text-cyan-700 dark:text-[#04D2FD]" />
+          <p className="mt-3 text-sm font-medium text-slate-600 dark:text-slate-300">
             Loading event registrations...
           </p>
         </div>
@@ -174,32 +174,32 @@ export default function AdminPdfExport({
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#D946EF]/35 bg-[#D946EF]/10 text-[#F0ABFC]">
             <Sparkles className="h-6 w-6" />
           </div>
-          <h3 className="mt-4 font-display text-lg font-bold text-white">
+          <h3 className="mt-4 font-display text-lg font-bold text-slate-900 dark:text-white">
             Select an Event to Preview PDF
           </h3>
-          <p className="mt-1.5 max-w-md text-xs text-slate-300 sm:text-sm">
+          <p className="mt-1.5 max-w-md text-xs text-slate-600 dark:text-slate-300 sm:text-sm">
             Choose an event from the dropdown above to preview the exact participant list and generate a printable A4 landscape PDF.
           </p>
         </div>
       ) : eventData.teams.length === 0 ? (
         <div className="dexus-glass flex flex-col items-center justify-center rounded-3xl p-10 text-center sm:p-14">
           <Users className="h-10 w-10 text-slate-500" />
-          <h3 className="mt-3 font-display text-lg font-bold text-white">
+          <h3 className="mt-3 font-display text-lg font-bold text-slate-900 dark:text-white">
             No Teams to Export
           </h3>
-          <p className="mt-1 text-xs text-slate-400 sm:text-sm">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 sm:text-sm">
             There are currently no active registrations for{' '}
-            <span className="font-semibold text-slate-200">{selectedEvent.name}</span>.
+            <span className="font-semibold text-slate-700 dark:text-slate-200">{selectedEvent.name}</span>.
           </p>
         </div>
       ) : (
         /* Live Print-Style PDF Preview */
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               PDF Document Preview (A4 Landscape)
             </span>
-            <span className="text-xs text-slate-400">
+            <span className="text-xs text-slate-500 dark:text-slate-400">
               {eventData.totalTeams} {eventData.totalTeams === 1 ? 'Team' : 'Teams'} ·{' '}
               {eventData.totalParticipants}{' '}
               {eventData.totalParticipants === 1 ? 'Participant' : 'Participants'}
@@ -213,7 +213,7 @@ export default function AdminPdfExport({
                 <img
                   src="/assets/dexus-logo.png"
                   alt="DEXUS Logo"
-                  className="h-11 w-11 rounded-lg object-contain bg-slate-900 p-1"
+                  className="h-11 w-11 rounded-lg object-contain bg-slate-100 dark:bg-slate-900 p-1"
                   onError={(e) => {
                     e.currentTarget.style.display = 'none';
                   }}
@@ -250,7 +250,7 @@ export default function AdminPdfExport({
                   <col className="w-[260px]" />
                 </colgroup>
                 <thead>
-                  <tr className="bg-slate-900 text-[11px] font-bold uppercase tracking-wider text-white">
+                  <tr className="bg-slate-100 dark:bg-slate-900 text-[11px] font-bold uppercase tracking-wider text-slate-900 dark:text-white">
                     <th className="border border-slate-700 px-3 py-2.5 text-center">S.No.</th>
                     <th className="border border-slate-700 px-3 py-2.5">Team Name</th>
                     <th className="border border-slate-700 px-3 py-2.5">Participant Name(s)</th>
@@ -285,7 +285,7 @@ export default function AdminPdfExport({
                             ))}
                           </div>
                         ) : (
-                          <span className="italic text-slate-400">—</span>
+                          <span className="italic text-slate-500 dark:text-slate-400">—</span>
                         )}
                       </td>
                       <td className="border border-slate-200 px-3 py-2.5 align-top text-slate-700 break-words">

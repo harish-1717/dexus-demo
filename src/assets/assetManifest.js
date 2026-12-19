@@ -1,6 +1,8 @@
 export const ASSET_MANIFEST = {
   dexusLogo: '/assets/dexus-logo.webp',
   dexusLogoFallback: '/assets/dexus-logo.png',
+  dexusLogoLight: '/assets/dexus-logo-light.webp',
+  dexusLogoLightFallback: '/assets/dexus-logo-light.png',
   collegeLogo: '/assets/college-logo.webp',
   collegeLogoFallback: '/assets/college-logo.png',
   brochureFrontpage: '/assets/brochure-front-v3.webp',

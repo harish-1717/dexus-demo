@@ -31,16 +31,16 @@ export default function EditorialHandbookRules({
           whileInView={scrollReveal ? { opacity: 1, y: 0 } : undefined}
           viewport={scrollReveal ? { once: true, amount: 0.2 } : undefined}
           transition={{ duration: 0.4, ease: EASE }}
-          className="border-b border-white/[0.12] pb-3.5"
+          className="border-b border-slate-900/[0.1] pb-3.5 dark:border-white/[0.12]"
         >
           {eyebrow && (
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-cyan-300/90 sm:tracking-[0.2em]">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-cyan-700 dark:text-cyan-300/90 sm:tracking-[0.2em]">
               {eyebrow}
             </p>
           )}
           {heading && (
             <h3
-              className={`font-display font-black uppercase tracking-tight text-white ${
+              className={`font-display font-black uppercase tracking-tight text-slate-900 dark:text-white ${
                 eyebrow ? 'mt-1.5 ' : ''
               }${compact ? 'text-base sm:text-lg' : 'text-xl sm:text-2xl lg:text-3xl'}`}
             >
@@ -48,14 +48,14 @@ export default function EditorialHandbookRules({
             </h3>
           )}
           {subtitle && (
-            <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-slate-400 sm:text-sm">
+            <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-slate-600 dark:text-slate-400 sm:text-sm">
               {subtitle}
             </p>
           )}
         </motion.div>
       )}
 
-      <ol className="divide-y divide-white/[0.08] border-b border-white/[0.08]">
+      <ol className="divide-y divide-slate-900/[0.08] border-b border-slate-900/[0.08] dark:divide-white/[0.08] dark:border-white/[0.08]">
         {cleanRules.map((rule, idx) => (
           <motion.li
             key={idx}
@@ -73,7 +73,7 @@ export default function EditorialHandbookRules({
             }`}
           >
             <span
-              className={`w-7 shrink-0 font-mono font-light tabular-nums opacity-80 sm:w-8 ${
+              className={`w-7 shrink-0 font-mono font-light tabular-nums opacity-85 sm:w-8 ${
                 compact ? 'text-base sm:text-lg' : 'text-lg sm:text-xl'
               }`}
               style={{ color: accentColor }}
@@ -81,7 +81,7 @@ export default function EditorialHandbookRules({
               {String(idx + 1).padStart(2, '0')}
             </span>
             <p
-              className={`min-w-0 flex-1 break-words leading-relaxed text-slate-200 ${
+              className={`min-w-0 flex-1 break-words leading-relaxed text-slate-700 dark:text-slate-200 ${
                 compact ? 'text-sm' : 'text-sm sm:text-[15px]'
               }`}
             >

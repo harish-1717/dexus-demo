@@ -15,16 +15,16 @@ const PAGE_SIZE = 15;
 function RankBadge({ rank }) {
   if (rank === 1) {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/55 bg-amber-400/20 px-3 py-1 font-mono text-xs font-black text-amber-200">
-        <Trophy className="h-3.5 w-3.5 text-amber-300" />
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/55 bg-amber-400/20 px-3 py-1 font-mono text-xs font-black text-amber-800 dark:text-amber-200">
+        <Trophy className="h-3.5 w-3.5 text-amber-800 dark:text-amber-300" />
         #1
       </span>
     );
   }
   if (rank === 2) {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-300/45 bg-slate-300/15 px-3 py-1 font-mono text-xs font-black text-slate-200">
-        <Award className="h-3.5 w-3.5 text-slate-200" />
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-300/45 bg-slate-300/15 px-3 py-1 font-mono text-xs font-black text-slate-700 dark:text-slate-200">
+        <Award className="h-3.5 w-3.5 text-slate-700 dark:text-slate-200" />
         #2
       </span>
     );
@@ -37,7 +37,7 @@ function RankBadge({ rank }) {
       </span>
     );
   }
-  return <span className="font-mono text-xs font-bold text-slate-300">#{rank}</span>;
+  return <span className="font-mono text-xs font-bold text-slate-600 dark:text-slate-300">#{rank}</span>;
 }
 
 export default function OverallRankingsSubtab({ overallRankings = [], onSelectTeam }) {
@@ -89,21 +89,21 @@ export default function OverallRankingsSubtab({ overallRankings = [], onSelectTe
               >
                 <div className="flex items-center justify-between gap-2">
                   <RankBadge rank={t.overallRank} />
-                  <span className="font-display text-2xl font-black text-white">
+                  <span className="font-display text-2xl font-black text-slate-900 dark:text-white">
                     {t.totalAwardPoints} <span className="text-xs font-semibold text-orange-300">pts</span>
                   </span>
                 </div>
-                <div className="mt-3 font-display text-lg font-black uppercase text-white">
+                <div className="mt-3 font-display text-lg font-black uppercase text-slate-900 dark:text-white">
                   {t.teamName}
                 </div>
-                <div className="mt-0.5 truncate text-xs text-slate-300">
+                <div className="mt-0.5 truncate text-xs text-slate-600 dark:text-slate-300">
                   {t.collegeName || 'College not recorded'}
                 </div>
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {t.eventBreakdown.map((ev) => (
                     <span
                       key={`${ev.eventId}-${ev.resultId}`}
-                      className="rounded-lg border border-white/10 bg-black/30 px-2 py-0.5 font-mono text-[10px] text-slate-200"
+                      className="rounded-lg border border-slate-300/80 dark:border-white/10 bg-slate-950/60 dark:bg-black/$1 px-2 py-0.5 font-mono text-[10px] text-slate-700 dark:text-slate-200"
                     >
                       {ev.eventName}: <strong className="text-orange-300">{ev.overallPoints}</strong>
                     </span>
@@ -122,34 +122,34 @@ export default function OverallRankingsSubtab({ overallRankings = [], onSelectTe
             <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-orange-300">
               Accumulated Award Points
             </span>
-            <h3 className="font-display text-lg font-black text-white sm:text-xl">
+            <h3 className="font-display text-lg font-black text-slate-900 dark:text-white sm:text-xl">
               Overall DEXUS Championship Leaderboard ({filtered.length})
             </h3>
           </div>
           <div className="relative w-full sm:w-72">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search team, college, department..."
-              className="w-full rounded-xl border border-white/15 bg-[#050b1d]/80 py-2 pl-9 pr-3 text-xs text-white placeholder:text-slate-500 focus:border-orange-400 focus:outline-none"
+              className="w-full rounded-xl border border-slate-300/80 dark:border-white/15 bg-slate-50/95 dark:bg-[#050b1d]/80 py-2 pl-9 pr-3 text-xs text-slate-900 dark:text-white placeholder:text-slate-500 focus:border-orange-400 focus:outline-none"
             />
           </div>
         </div>
 
         {overallRankings.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.02] p-8 text-center">
-            <Trophy className="mx-auto h-9 w-9 text-amber-300/60" />
-            <p className="mt-3 text-sm font-semibold text-slate-200">
+          <div className="rounded-2xl border border-dashed border-slate-300/80 dark:border-white/15 bg-slate-100/80 dark:bg-white/[0.02] p-8 text-center">
+            <Trophy className="mx-auto h-9 w-9 text-amber-800 dark:text-amber-300/60" />
+            <p className="mt-3 text-sm font-semibold text-slate-700 dark:text-slate-200">
               Your championship leaderboard will appear here once results are published.
             </p>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
               Award points from all events (20 pts for 1st place, 10 pts for 2nd place) are summed automatically per team.
             </p>
           </div>
         ) : filtered.length === 0 ? (
-          <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 text-center text-xs text-slate-400">
+          <div className="rounded-2xl border border-slate-300/80 dark:border-white/10 bg-slate-100/80 dark:bg-white/[0.02] p-6 text-center text-xs text-slate-500 dark:text-slate-400">
             No teams match your search query.
           </div>
         ) : (
@@ -189,14 +189,14 @@ export default function OverallRankingsSubtab({ overallRankings = [], onSelectTe
                           <RankBadge rank={t.overallRank} />
                         </AdminTd>
                         <AdminTd>
-                          <div className="font-display font-bold uppercase tracking-wide text-white">
+                          <div className="font-display font-bold uppercase tracking-wide text-slate-900 dark:text-white">
                             {t.teamName}
                           </div>
                           <div className="mt-1 flex flex-wrap gap-1">
                             {t.eventBreakdown.map((ev) => (
                               <span
                                 key={`${ev.eventId}-${ev.resultId}`}
-                                className="rounded bg-white/[0.05] px-1.5 py-0.5 font-mono text-[10px] text-slate-300"
+                                className="rounded bg-slate-100/80 dark:bg-white/[0.05] px-1.5 py-0.5 font-mono text-[10px] text-slate-600 dark:text-slate-300"
                               >
                                 {ev.eventName}: {ev.overallPoints}
                               </span>
@@ -204,21 +204,21 @@ export default function OverallRankingsSubtab({ overallRankings = [], onSelectTe
                           </div>
                         </AdminTd>
                         <AdminTd>
-                          <span className="line-clamp-2 text-slate-300">
+                          <span className="line-clamp-2 text-slate-600 dark:text-slate-300">
                             {t.collegeName || 'Not recorded'}
                           </span>
                         </AdminTd>
                         <AdminTd>
-                          <span className="text-slate-300">{t.department || 'Not recorded'}</span>
+                          <span className="text-slate-600 dark:text-slate-300">{t.department || 'Not recorded'}</span>
                         </AdminTd>
                         <AdminTd align="right">
-                          <span className="font-mono text-white">{t.eventsParticipated}</span>
+                          <span className="font-mono text-slate-900 dark:text-white">{t.eventsParticipated}</span>
                         </AdminTd>
                         <AdminTd align="right">
-                          <span className="font-mono font-bold text-amber-300">{t.firstPlaces}</span>
+                          <span className="font-mono font-bold text-amber-800 dark:text-amber-300">{t.firstPlaces}</span>
                         </AdminTd>
                         <AdminTd align="right">
-                          <span className="font-mono font-bold text-slate-200">{t.secondPlaces}</span>
+                          <span className="font-mono font-bold text-slate-700 dark:text-slate-200">{t.secondPlaces}</span>
                         </AdminTd>
                         <AdminTd align="right">
                           <span className="font-display text-lg font-black text-orange-300">
@@ -239,28 +239,28 @@ export default function OverallRankingsSubtab({ overallRankings = [], onSelectTe
                   key={t.normalizedTeamName}
                   type="button"
                   onClick={() => onSelectTeam(t)}
-                  className="w-full rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-left transition hover:border-orange-400/40"
+                  className="w-full rounded-2xl border border-slate-300/80 dark:border-white/10 bg-slate-100/80 dark:bg-white/[0.03] p-4 text-left transition hover:border-orange-400/40"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <RankBadge rank={t.overallRank} />
-                      <div className="mt-2 font-display text-base font-black uppercase text-white">
+                      <div className="mt-2 font-display text-base font-black uppercase text-slate-900 dark:text-white">
                         {t.teamName}
                       </div>
-                      <div className="text-xs text-slate-300">{t.collegeName || 'College not recorded'}</div>
+                      <div className="text-xs text-slate-600 dark:text-slate-300">{t.collegeName || 'College not recorded'}</div>
                     </div>
                     <div className="text-right">
                       <div className="font-display text-xl font-black text-orange-300">
                         {t.totalAwardPoints}
                       </div>
-                      <div className="text-[10px] uppercase text-slate-400">Points</div>
+                      <div className="text-[10px] uppercase text-slate-500 dark:text-slate-400">Points</div>
                     </div>
                   </div>
-                  <div className="mt-3 flex flex-wrap gap-1.5 border-t border-white/10 pt-2.5">
+                  <div className="mt-3 flex flex-wrap gap-1.5 border-t border-slate-300/80 dark:border-white/10 pt-2.5">
                     {t.eventBreakdown.map((ev) => (
                       <span
                         key={`${ev.eventId}-${ev.resultId}`}
-                        className="rounded bg-white/[0.05] px-2 py-0.5 font-mono text-[10px] text-slate-300"
+                        className="rounded bg-slate-100/80 dark:bg-white/[0.05] px-2 py-0.5 font-mono text-[10px] text-slate-600 dark:text-slate-300"
                       >
                         {ev.eventName}: <strong className="text-orange-300">{ev.overallPoints}</strong>
                       </span>
@@ -271,16 +271,16 @@ export default function OverallRankingsSubtab({ overallRankings = [], onSelectTe
             </div>
 
             {totalPages > 1 && (
-              <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-4 text-xs text-slate-300">
+              <div className="mt-4 flex items-center justify-between border-t border-slate-300/80 dark:border-white/10 pt-4 text-xs text-slate-600 dark:text-slate-300">
                 <span>
-                  Page <strong className="text-white">{safePage}</strong> of <strong className="text-white">{totalPages}</strong>
+                  Page <strong className="text-slate-900 dark:text-white">{safePage}</strong> of <strong className="text-slate-900 dark:text-white">{totalPages}</strong>
                 </span>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     disabled={safePage <= 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 font-semibold text-white transition hover:bg-white/10 disabled:opacity-40"
+                    className="inline-flex items-center gap-1 rounded-xl border border-slate-300/80 dark:border-white/15 bg-slate-100/80 dark:bg-white/5 px-3 py-1.5 font-semibold text-slate-900 dark:text-white transition hover:bg-slate-200/80 dark:hover:bg-white/10 disabled:opacity-40"
                   >
                     <ChevronLeft className="h-3.5 w-3.5" />
                     Prev
@@ -289,7 +289,7 @@ export default function OverallRankingsSubtab({ overallRankings = [], onSelectTe
                     type="button"
                     disabled={safePage >= totalPages}
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 font-semibold text-white transition hover:bg-white/10 disabled:opacity-40"
+                    className="inline-flex items-center gap-1 rounded-xl border border-slate-300/80 dark:border-white/15 bg-slate-100/80 dark:bg-white/5 px-3 py-1.5 font-semibold text-slate-900 dark:text-white transition hover:bg-slate-200/80 dark:hover:bg-white/10 disabled:opacity-40"
                   >
                     Next
                     <ChevronRight className="h-3.5 w-3.5" />

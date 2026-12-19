@@ -86,6 +86,39 @@ describe('CSV Export Safety', () => {
     expect(rows[1][deptIdx + 1]).toBe('Not Assigned');
   });
 
+  it('exports Payment Mode for online and offline registrations without null transaction IDs', () => {
+    const { headers, rows } = buildReportRows([
+      {
+        registrationId: 'DX26-ONL001',
+        collegeName: 'ANJAC',
+        departmentName: 'B.Sc CS',
+        eventName: 'Python Clash',
+        members: [{ name: 'Arun', phone: '9876543210' }],
+        totalAmount: 200,
+        paymentMode: 'online',
+        transactionId: 'UTR123456',
+      },
+      {
+        registrationId: 'DX26-OFF001',
+        collegeName: 'Mepco',
+        departmentName: 'MCA',
+        eventName: 'Prompt Wars',
+        members: [{ name: 'Divya', phone: '9876543211' }],
+        totalAmount: 200,
+        paymentMode: 'offline',
+        transactionId: null,
+      },
+    ]);
+
+    const modeIdx = headers.indexOf('Payment Mode');
+    const txIdx = headers.indexOf('Transaction ID');
+    expect(modeIdx).toBeGreaterThan(-1);
+    expect(rows[0][modeIdx]).toBe('Online');
+    expect(rows[0][txIdx]).toBe('UTR123456');
+    expect(rows[1][modeIdx]).toBe('Offline');
+    expect(rows[1][txIdx]).toBe('');
+  });
+
   it('neutralizes spreadsheet formula injection in Excel (.xls) XML exports', () => {
     exportRegistrationsExcel([
       {

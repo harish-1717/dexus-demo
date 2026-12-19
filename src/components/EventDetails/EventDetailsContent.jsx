@@ -68,7 +68,7 @@ export default function EventDetailsContent({
             </span>
           )}
           {categoryLabel && (
-            <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-cyan-300">
+            <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-cyan-700 dark:text-cyan-300">
               {categoryLabel}
             </span>
           )}
@@ -76,7 +76,7 @@ export default function EventDetailsContent({
 
         <h2
           id="event-modal-title"
-          className={`mt-2 break-words font-display font-extrabold tracking-tight text-white ${
+          className={`mt-2 break-words font-display font-extrabold tracking-tight text-slate-900 dark:text-white ${
             compact ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-4xl lg:text-5xl'
           }`}
         >
@@ -84,32 +84,32 @@ export default function EventDetailsContent({
         </h2>
 
         {event.alternativeName && (
-          <p className="mt-1.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-indigo-300 sm:text-sm">
+          <p className="mt-1.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-indigo-700 dark:text-indigo-300 sm:text-sm">
             Alternative Name:{' '}
-            <span className="text-white">{event.alternativeName}</span>
+            <span className="text-slate-900 dark:text-white">{event.alternativeName}</span>
           </p>
         )}
 
         {event.tagline && (
-          <p className="mt-2 font-serif text-lg italic text-cyan-200 sm:text-xl">
+          <p className="mt-2 font-serif text-lg italic text-cyan-800 dark:text-cyan-200 sm:text-xl">
             &ldquo;{event.tagline}&rdquo;
           </p>
         )}
 
         {/* Duration, Participation & Key Highlight Chips */}
         <div className="mt-4 flex flex-wrap gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1.5 font-mono text-xs font-semibold text-slate-200">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-slate-100 px-3 py-1.5 font-mono text-xs font-semibold text-slate-800 dark:border-white/15 dark:bg-white/[0.04] dark:text-slate-200">
             {isTeam ? (
-              <Users className="h-3.5 w-3.5 shrink-0 text-cyan-300" />
+              <Users className="h-3.5 w-3.5 shrink-0 text-cyan-700 dark:text-cyan-300" />
             ) : (
-              <User className="h-3.5 w-3.5 shrink-0 text-cyan-300" />
+              <User className="h-3.5 w-3.5 shrink-0 text-cyan-700 dark:text-cyan-300" />
             )}
             <span>{event.participationType || event.modeBadge}</span>
           </span>
 
           {event.duration && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/35 bg-cyan-400/10 px-3 py-1.5 font-mono text-xs font-semibold text-cyan-200">
-              <Clock className="h-3.5 w-3.5 shrink-0 text-cyan-300" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-600/25 bg-cyan-50 px-3 py-1.5 font-mono text-xs font-semibold text-cyan-800 dark:border-cyan-400/35 dark:bg-cyan-400/10 dark:text-cyan-200">
+              <Clock className="h-3.5 w-3.5 shrink-0 text-cyan-700 dark:text-cyan-300" />
               <span>
                 {event.writingDuration ? `Overall Duration: ${event.duration}` : `Duration: ${event.duration}`}
               </span>
@@ -117,29 +117,29 @@ export default function EventDetailsContent({
           )}
 
           {event.writingDuration && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-400/10 px-3 py-1.5 font-mono text-xs font-semibold text-amber-200">
-              <PenLine className="h-3.5 w-3.5 shrink-0 text-amber-300" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-600/25 bg-amber-50 px-3 py-1.5 font-mono text-xs font-semibold text-amber-800 dark:border-amber-400/35 dark:bg-amber-400/10 dark:text-amber-200">
+              <PenLine className="h-3.5 w-3.5 shrink-0 text-amber-700 dark:text-amber-300" />
               <span>Writing Duration: {event.writingDuration}</span>
             </span>
           )}
 
           {event.languageRestriction && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/45 bg-amber-500/15 px-3 py-1.5 font-mono text-xs font-bold text-amber-200">
-              <Code2 className="h-3.5 w-3.5 shrink-0 text-amber-300" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-600/30 bg-amber-50 px-3 py-1.5 font-mono text-xs font-bold text-amber-800 dark:border-amber-400/45 dark:bg-amber-500/15 dark:text-amber-200">
+              <Code2 className="h-3.5 w-3.5 shrink-0 text-amber-700 dark:text-amber-300" />
               <span>{event.languageRestriction}</span>
             </span>
           )}
 
           {event.environmentHighlight && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/10 px-3 py-1.5 font-mono text-xs font-semibold text-emerald-200">
-              <Monitor className="h-3.5 w-3.5 shrink-0 text-emerald-300" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/25 bg-emerald-50 px-3 py-1.5 font-mono text-xs font-semibold text-emerald-800 dark:border-emerald-400/35 dark:bg-emerald-500/10 dark:text-emerald-200">
+              <Monitor className="h-3.5 w-3.5 shrink-0 text-emerald-700 dark:text-emerald-300" />
               <span>{event.environmentHighlight}</span>
             </span>
           )}
 
           {event.submissionNote && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-fuchsia-400/35 bg-fuchsia-500/10 px-3 py-1.5 font-mono text-xs font-semibold text-fuchsia-200">
-              <ImageIcon className="h-3.5 w-3.5 shrink-0 text-fuchsia-300" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-fuchsia-600/25 bg-fuchsia-50 px-3 py-1.5 font-mono text-xs font-semibold text-fuchsia-800 dark:border-fuchsia-400/35 dark:bg-fuchsia-500/10 dark:text-fuchsia-200">
+              <ImageIcon className="h-3.5 w-3.5 shrink-0 text-fuchsia-700 dark:text-fuchsia-300" />
               <span>1 Final Image Submission</span>
             </span>
           )}
@@ -147,7 +147,7 @@ export default function EventDetailsContent({
       </div>
 
       {showArtwork && (
-        <div className="flex items-center justify-center rounded-xl border border-white/[0.08] bg-[#050812] p-4 sm:hidden">
+        <div className="flex items-center justify-center rounded-xl border border-slate-900/10 bg-[#050812] p-4 shadow-sm dark:border-white/[0.08] dark:shadow-none sm:hidden">
           <img
             src={event.image}
             onError={(e) => {
@@ -161,12 +161,12 @@ export default function EventDetailsContent({
 
       {/* Event Overview */}
       {overviewText && (
-        <section className="rounded-2xl border border-white/[0.09] bg-[#060B18]/85 p-4 sm:p-5">
-          <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-cyan-300">
+        <section className="rounded-2xl border border-slate-200 bg-slate-50/90 p-4 dark:border-white/[0.09] dark:bg-[#060B18]/85 sm:p-5">
+          <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-cyan-700 dark:text-cyan-300">
             <Compass className="h-3.5 w-3.5 shrink-0" />
             <span>Event Overview</span>
           </p>
-          <p className="mt-2 text-sm leading-relaxed text-slate-200 sm:text-base">
+          <p className="mt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-200 sm:text-base">
             {overviewText}
           </p>
         </section>
@@ -174,12 +174,12 @@ export default function EventDetailsContent({
 
       {/* Event Objective (e.g., Human vs AI) */}
       {event.objective && (
-        <section className="rounded-2xl border border-indigo-400/25 bg-indigo-500/[0.07] p-4 sm:p-5">
-          <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-indigo-300">
+        <section className="rounded-2xl border border-indigo-600/20 bg-indigo-50/80 p-4 dark:border-indigo-400/25 dark:bg-indigo-500/[0.07] sm:p-5">
+          <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-indigo-700 dark:text-indigo-300">
             <Target className="h-3.5 w-3.5 shrink-0" />
             <span>Event Objective</span>
           </p>
-          <p className="mt-2 text-sm leading-relaxed text-slate-200">
+          <p className="mt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
             {event.objective}
           </p>
         </section>
@@ -187,10 +187,10 @@ export default function EventDetailsContent({
 
       {/* Bring Mobile / QR Requirement Highlight (Treasure Hunt & Innovator Auction) */}
       {event.bringRequirement && (
-        <section className="rounded-2xl border border-amber-400/35 bg-amber-500/[0.08] p-4 sm:p-5">
+        <section className="rounded-2xl border border-amber-600/25 bg-amber-50/90 p-4 dark:border-amber-400/35 dark:bg-amber-500/[0.08] sm:p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-400/40 bg-amber-400/15 text-amber-300">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-600/30 bg-amber-100 text-amber-800 dark:border-amber-400/40 dark:bg-amber-400/15 dark:text-amber-300">
                 {event.bringRequirement.icon === 'qr' ? (
                   <QrCode className="h-5 w-5" />
                 ) : (
@@ -199,20 +199,20 @@ export default function EventDetailsContent({
               </div>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="font-display text-sm font-bold text-white sm:text-base">
+                  <h3 className="font-display text-sm font-bold text-slate-900 dark:text-white sm:text-base">
                     {event.bringRequirement.title}
                   </h3>
                   {event.bringRequirement.icon === 'qr' && (
-                    <Smartphone className="h-4 w-4 shrink-0 text-amber-300" />
+                    <Smartphone className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" />
                   )}
                 </div>
-                <p className="mt-1 text-xs leading-relaxed text-amber-100/90 sm:text-sm">
+                <p className="mt-1 text-xs leading-relaxed text-amber-950/90 dark:text-amber-100/90 sm:text-sm">
                   {event.bringRequirement.detail}
                 </p>
               </div>
             </div>
             {event.bringRequirement.badge && (
-              <span className="inline-flex shrink-0 self-start rounded-full border border-amber-400/45 bg-amber-400/15 px-3 py-1 font-mono text-[11px] font-bold text-amber-200">
+              <span className="inline-flex shrink-0 self-start rounded-full border border-amber-600/30 bg-amber-100 px-3 py-1 font-mono text-[11px] font-bold text-amber-900 dark:border-amber-400/45 dark:bg-amber-400/15 dark:text-amber-200">
                 {event.bringRequirement.badge}
               </span>
             )}
@@ -223,21 +223,21 @@ export default function EventDetailsContent({
       {/* Process Sequence Visual Flow (Innovator Auction) */}
       {processFlowList.length > 0 && (
         <section className="space-y-3">
-          <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-cyan-300">
+          <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-cyan-700 dark:text-cyan-300">
             <Sparkles className="h-3.5 w-3.5 shrink-0" />
             <span>Event Flow</span>
           </p>
           <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
             {processFlowList.map((stepLabel, idx) => (
               <div key={stepLabel} className="flex items-center gap-2">
-                <div className="flex flex-1 items-center gap-2 rounded-xl border border-white/12 bg-[#070E23]/80 px-3 py-2 text-xs font-semibold text-white sm:flex-none">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-cyan-400/20 font-mono text-[10px] font-bold text-cyan-300">
+                <div className="flex flex-1 items-center gap-2 rounded-xl border border-slate-300/80 bg-white px-3 py-2 text-xs font-semibold text-slate-900 shadow-sm dark:border-white/12 dark:bg-[#070E23]/80 dark:text-white dark:shadow-none sm:flex-none">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-cyan-600/15 font-mono text-[10px] font-bold text-cyan-800 dark:bg-cyan-400/20 dark:text-cyan-300">
                     {idx + 1}
                   </span>
                   <span>{stepLabel}</span>
                 </div>
                 {idx < processFlowList.length - 1 && (
-                  <ArrowRight className="hidden h-4 w-4 shrink-0 text-cyan-400/70 sm:block" />
+                  <ArrowRight className="hidden h-4 w-4 shrink-0 text-cyan-600/70 dark:text-cyan-400/70 sm:block" />
                 )}
               </div>
             ))}
@@ -248,28 +248,28 @@ export default function EventDetailsContent({
       {/* Two Separate Round Cards (Prompt Wars) */}
       {roundsList.length > 0 && (
         <section className="space-y-3">
-          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-cyan-300">
+          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-cyan-700 dark:text-cyan-300">
             Competition Rounds ({roundsList.length})
           </p>
           <div className="grid gap-4 md:grid-cols-2">
             {roundsList.map((round) => (
               <div
                 key={round.title}
-                className="flex flex-col justify-between rounded-2xl border border-white/12 bg-[#070E23]/85 p-4 sm:p-5"
+                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50/90 p-4 dark:border-white/12 dark:bg-[#070E23]/85 sm:p-5"
               >
                 <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3">
-                    <h3 className="font-display text-base font-bold text-white sm:text-lg">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 dark:border-white/[0.08]">
+                    <h3 className="font-display text-base font-bold text-slate-900 dark:text-white sm:text-lg">
                       {round.title}
                     </h3>
                     {round.duration && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-cyan-400/35 bg-cyan-400/10 px-2.5 py-1 font-mono text-[11px] font-bold text-cyan-200">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-cyan-600/25 bg-cyan-50 px-2.5 py-1 font-mono text-[11px] font-bold text-cyan-800 dark:border-cyan-400/35 dark:bg-cyan-400/10 dark:text-cyan-200">
                         <Clock className="h-3 w-3 shrink-0" />
                         <span>{round.duration}</span>
                       </span>
                     )}
                   </div>
-                  <ul className="mt-3.5 space-y-2.5 text-xs leading-relaxed text-slate-200 sm:text-sm">
+                  <ul className="mt-3.5 space-y-2.5 text-xs leading-relaxed text-slate-700 dark:text-slate-200 sm:text-sm">
                     {(round.instructions || []).map((line, i) => (
                       <li key={i} className="flex items-start gap-2.5">
                         <span
@@ -289,15 +289,15 @@ export default function EventDetailsContent({
 
       {/* Pixel Perfect Key Restrictions Callout */}
       {restrictionsList.length > 0 && (
-        <section className="rounded-2xl border border-rose-400/30 bg-rose-500/[0.07] p-4 sm:p-5">
-          <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-rose-300">
+        <section className="rounded-2xl border border-rose-600/25 bg-rose-50/90 p-4 dark:border-rose-400/30 dark:bg-rose-500/[0.07] sm:p-5">
+          <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-rose-700 dark:text-rose-300">
             <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
             <span>Key Restrictions &amp; Submission</span>
           </p>
-          <ul className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-rose-100 sm:text-sm">
+          <ul className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-rose-950 dark:text-rose-100 sm:text-sm">
             {restrictionsList.map((item, idx) => (
               <li key={idx} className="flex items-start gap-2">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-400" />
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-500 dark:bg-rose-400" />
                 <span>{item}</span>
               </li>
             ))}
@@ -307,12 +307,12 @@ export default function EventDetailsContent({
 
       {/* Important Notice (Python Clash) */}
       {event.importantNotice && (
-        <section className="rounded-2xl border border-amber-400/35 bg-amber-500/[0.08] p-4 sm:p-5">
-          <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-amber-300">
+        <section className="rounded-2xl border border-amber-600/25 bg-amber-50/90 p-4 dark:border-amber-400/35 dark:bg-amber-500/[0.08] sm:p-5">
+          <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-amber-800 dark:text-amber-300">
             <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
             <span>Important Notice</span>
           </p>
-          <p className="mt-1.5 text-xs leading-relaxed text-amber-100 sm:text-sm">
+          <p className="mt-1.5 text-xs leading-relaxed text-amber-950 dark:text-amber-100 sm:text-sm">
             {event.importantNotice}
           </p>
         </section>
@@ -321,17 +321,17 @@ export default function EventDetailsContent({
       {/* Numbered Instructions / Conditions OR Editorial Rules (preserving AI Director untouched) */}
       {hasCustomStructuredSteps ? (
         <section className="space-y-3">
-          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-cyan-300">
+          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-cyan-700 dark:text-cyan-300">
             {conditionsList.length > 0 ? 'Conditions' : 'Event Instructions'}
           </p>
           <ol className="space-y-2.5">
             {(conditionsList.length > 0 ? conditionsList : instructionsList).map((item, idx) => (
               <li
                 key={idx}
-                className="flex items-start gap-3 rounded-xl border border-white/[0.08] bg-[#060B18]/75 p-3.5 text-xs leading-relaxed text-slate-200 sm:text-sm"
+                className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50/90 p-3.5 text-xs leading-relaxed text-slate-700 dark:border-white/[0.08] dark:bg-[#060B18]/75 dark:text-slate-200 sm:text-sm"
               >
                 <span
-                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/[0.04] font-mono text-xs font-bold"
+                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white font-mono text-xs font-bold dark:border-white/15 dark:bg-white/[0.04]"
                   style={{ color: accent }}
                 >
                   {idx + 1}
@@ -353,8 +353,8 @@ export default function EventDetailsContent({
             />
 
             {topicsList.length > 0 && (
-              <div className="border-l-2 border-cyan-400/50 pl-4 text-sm text-slate-200">
-                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-cyan-300">
+              <div className="border-l-2 border-cyan-600/50 pl-4 text-sm text-slate-700 dark:border-cyan-400/50 dark:text-slate-200">
+                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-cyan-700 dark:text-cyan-300">
                   Official Topics
                 </p>
                 <ol className="mt-2 list-inside list-decimal space-y-1.5">

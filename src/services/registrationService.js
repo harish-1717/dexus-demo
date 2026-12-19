@@ -48,7 +48,8 @@ export async function submitSymposiumRegistration(formData, callbacks = {}) {
       departmentName: formData.departmentName,
       departmentSelection: formData.departmentSelection || null,
       eventEntries: formData.eventEntries,
-      transactionId: formData.transactionId,
+      paymentMode: formData.paymentMode || 'online',
+      transactionId: formData.transactionId ?? null,
     });
   }
 
@@ -63,7 +64,8 @@ export async function submitSymposiumRegistration(formData, callbacks = {}) {
     departmentName: formData.departmentName,
     departmentSelection: formData.departmentSelection || null,
     eventEntries: formData.eventEntries,
-    transactionId: formData.transactionId,
+    paymentMode: formData.paymentMode || 'online',
+    transactionId: formData.transactionId ?? null,
   });
 
   return result;

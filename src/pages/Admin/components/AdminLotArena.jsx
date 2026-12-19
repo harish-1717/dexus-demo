@@ -278,13 +278,13 @@ export default function AdminLotArena({
     <div className="space-y-6">
       {/* Pool Exhaustion Alert Banner */}
       {(allocatedCount >= 30 || alerts.length > 0) && (
-        <div className="flex flex-wrap items-start gap-3 rounded-2xl border border-rose-400/50 bg-rose-500/10 p-4 text-xs text-rose-200 sm:text-sm">
+        <div className="flex flex-wrap items-start gap-3 rounded-2xl border border-rose-400/50 bg-rose-500/10 p-4 text-xs text-rose-700 dark:text-rose-200 sm:text-sm">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-rose-400" />
           <div>
-            <p className="font-display font-bold text-white">
+            <p className="font-display font-bold text-slate-900 dark:text-white">
               Global 30-Lot Pool Exhausted
             </p>
-            <p className="mt-1 text-rose-200/85">
+            <p className="mt-1 text-rose-700 dark:text-rose-200/85">
               All 30 official DEXUS lot names have been assigned. Further unique college-department allocations are blocked to prevent duplicates.
             </p>
           </div>
@@ -293,12 +293,12 @@ export default function AdminLotArena({
 
       {/* A. Global Overview Header & KPI Stats */}
       <div className="dexus-glass rounded-2xl p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-900/[0.08] dark:border-white/[0.08] pb-5">
           <div>
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-cyan-300">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-cyan-700 dark:text-cyan-300">
               DEXUS LOT MANAGEMENT // GLOBAL POOL
             </span>
-            <h2 className="mt-1 font-display text-2xl font-bold text-white sm:text-3xl">
+            <h2 className="mt-1 font-display text-2xl font-bold text-slate-900 dark:text-white sm:text-3xl">
               DEXUS Lot Arena
             </h2>
           </div>
@@ -308,9 +308,9 @@ export default function AdminLotArena({
               type="button"
               onClick={handleInitializePool}
               disabled={busy}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:border-white/30 hover:text-white disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300/80 dark:border-white/15 bg-slate-100/80 dark:bg-white/[0.04] px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 transition hover:border-white/30 hover:text-slate-950 dark:hover:text-white disabled:opacity-50"
             >
-              {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Database className="h-3.5 w-3.5 text-cyan-300" />}
+              {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Database className="h-3.5 w-3.5 text-cyan-700 dark:text-cyan-300" />}
               Sync 30-Lot Pool
             </button>
 
@@ -318,9 +318,9 @@ export default function AdminLotArena({
               type="button"
               onClick={() => exportLotAllocationsCsv(allocations)}
               disabled={allocations.length === 0}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:border-white/30 hover:text-white disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300/80 dark:border-white/15 bg-slate-100/80 dark:bg-white/[0.04] px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 transition hover:border-white/30 hover:text-slate-950 dark:hover:text-white disabled:opacity-40"
             >
-              <Download className="h-3.5 w-3.5 text-amber-300" />
+              <Download className="h-3.5 w-3.5 text-amber-800 dark:text-amber-300" />
               Export CSV
             </button>
 
@@ -331,7 +331,7 @@ export default function AdminLotArena({
                 setStageOpen(true);
               }}
               disabled={allocations.length === 0}
-              className="dexus-shimmer-btn inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-bold text-[#06070B] transition hover:bg-cyan-50 disabled:opacity-40"
+              className="dexus-shimmer-btn inline-flex items-center gap-1.5 rounded-full bg-[#0B1220] px-4 py-2 text-xs font-bold text-white dark:bg-white dark:text-[#06070B] transition hover:bg-cyan-50 disabled:opacity-40"
             >
               <MonitorPlay className="h-3.5 w-3.5" />
               Stage Reveal Mode
@@ -342,18 +342,18 @@ export default function AdminLotArena({
         {/* Metrics Grid */}
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {[
-            { label: 'Total Lots', value: '30', accent: 'text-white' },
-            { label: 'Allocated', value: allocatedCount, accent: 'text-cyan-300' },
-            { label: 'Available', value: availableCount, accent: 'text-emerald-300' },
-            { label: 'Colleges', value: distinctColleges, accent: 'text-amber-300' },
-            { label: 'Departments', value: allocations.length, accent: 'text-indigo-300' },
-            { label: 'Completion', value: `${completionPct}%`, accent: 'text-white' },
+            { label: 'Total Lots', value: '30', accent: 'text-slate-900 dark:text-white' },
+            { label: 'Allocated', value: allocatedCount, accent: 'text-cyan-700 dark:text-cyan-300' },
+            { label: 'Available', value: availableCount, accent: 'text-emerald-700 dark:text-emerald-300' },
+            { label: 'Colleges', value: distinctColleges, accent: 'text-amber-800 dark:text-amber-300' },
+            { label: 'Departments', value: allocations.length, accent: 'text-indigo-700 dark:text-indigo-300' },
+            { label: 'Completion', value: `${completionPct}%`, accent: 'text-slate-900 dark:text-white' },
           ].map((stat) => (
             <div
               key={stat.label}
-              className="rounded-xl border border-white/[0.08] bg-[#06070B]/80 p-3.5"
+              className="rounded-xl border border-slate-900/[0.08] dark:border-white/[0.08] bg-slate-50/95 dark:bg-[#06070B]/80 p-3.5"
             >
-              <div className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+              <div className="font-mono text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 {stat.label}
               </div>
               <div className={`mt-1 font-display text-2xl font-bold tabular-nums ${stat.accent}`}>
@@ -365,7 +365,7 @@ export default function AdminLotArena({
 
         {/* Completion Progress Bar */}
         <div className="mt-4">
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200/75 dark:bg-white/10">
             <div
               className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-amber-300 transition-all duration-500"
               style={{ width: `${completionPct}%` }}
@@ -378,7 +378,7 @@ export default function AdminLotArena({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-1 flex-wrap items-center gap-2.5">
           <div className="relative min-w-[220px] flex-1 sm:max-w-sm">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
             <input
               type="text"
               value={searchQuery}
@@ -391,7 +391,7 @@ export default function AdminLotArena({
             />
           </div>
 
-          <div className="inline-flex rounded-full border border-white/10 bg-[#06070B] p-1 text-xs font-semibold">
+          <div className="inline-flex rounded-full border border-slate-300/80 dark:border-white/10 bg-[#06070B] p-1 text-xs font-semibold">
             {[
               { key: 'ALL', label: `All (${pool.length})` },
               { key: 'allocated', label: `Allocated (${allocatedCount})` },
@@ -407,7 +407,7 @@ export default function AdminLotArena({
                 className={`rounded-full px-3 py-1.5 transition ${
                   statusFilter === tab.key
                     ? 'bg-white text-[#06070B]'
-                    : 'text-slate-400 hover:text-white'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
                 }`}
               >
                 {tab.label}
@@ -416,12 +416,12 @@ export default function AdminLotArena({
           </div>
         </div>
 
-        <div className="inline-flex self-start rounded-xl border border-white/10 bg-[#06070B] p-1 text-xs font-semibold sm:self-auto">
+        <div className="inline-flex self-start rounded-xl border border-slate-300/80 dark:border-white/10 bg-[#06070B] p-1 text-xs font-semibold sm:self-auto">
           <button
             type="button"
             onClick={() => setViewMode('arena')}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition ${
-              viewMode === 'arena' ? 'bg-cyan-400/20 text-cyan-300' : 'text-slate-400 hover:text-white'
+              viewMode === 'arena' ? 'bg-cyan-400/20 text-cyan-700 dark:text-cyan-300' : 'text-slate-500 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
             }`}
           >
             <Grid3X3 className="h-3.5 w-3.5" />
@@ -431,7 +431,7 @@ export default function AdminLotArena({
             type="button"
             onClick={() => setViewMode('table')}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition ${
-              viewMode === 'table' ? 'bg-cyan-400/20 text-cyan-300' : 'text-slate-400 hover:text-white'
+              viewMode === 'table' ? 'bg-cyan-400/20 text-cyan-700 dark:text-cyan-300' : 'text-slate-500 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
             }`}
           >
             <Table2 className="h-3.5 w-3.5" />
@@ -457,8 +457,8 @@ export default function AdminLotArena({
                   isSelected
                     ? 'border-white ring-2 ring-cyan-300/60 bg-[#101625]'
                     : isAllocated
-                    ? 'border-white/20 bg-[#0B0E16] hover:border-white/40'
-                    : 'border-white/[0.08] bg-[#06070B]/80 opacity-85 hover:border-cyan-400/45 hover:opacity-100'
+                    ? 'border-slate-300/80 dark:border-white/20 bg-[#0B0E16] hover:border-white/40'
+                    : 'border-slate-900/[0.08] dark:border-white/[0.08] bg-slate-50/95 dark:bg-[#06070B]/80 opacity-85 hover:border-cyan-400/45 hover:opacity-100'
                 }`}
               >
                 {/* Top Color Strip */}
@@ -486,7 +486,7 @@ export default function AdminLotArena({
                       {item.dexusNumber}
                     </span>
                   ) : (
-                    <span className="rounded-full border border-emerald-400/35 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
+                    <span className="rounded-full border border-emerald-400/35 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
                       AVAILABLE
                     </span>
                   )}
@@ -497,20 +497,20 @@ export default function AdminLotArena({
                 </div>
 
                 <div>
-                  <div className="font-display text-base font-bold tracking-tight text-white">
+                  <div className="font-display text-base font-bold tracking-tight text-slate-900 dark:text-white">
                     {item.name}
                   </div>
                   {isAllocated ? (
-                    <div className="mt-1.5 space-y-0.5 border-t border-white/[0.08] pt-2">
-                      <p className="truncate text-xs font-semibold text-slate-200">
+                    <div className="mt-1.5 space-y-0.5 border-t border-slate-900/[0.08] dark:border-white/[0.08] pt-2">
+                      <p className="truncate text-xs font-semibold text-slate-700 dark:text-slate-200">
                         {item.collegeName}
                       </p>
-                      <p className="truncate font-mono text-[11px] text-cyan-300">
+                      <p className="truncate font-mono text-[11px] text-cyan-700 dark:text-cyan-300">
                         {item.departmentName}
                       </p>
                     </div>
                   ) : (
-                    <p className="mt-1.5 border-t border-white/[0.06] pt-2 font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                    <p className="mt-1.5 border-t border-slate-900/[0.08] dark:border-white/[0.06] pt-2 font-mono text-[10px] uppercase tracking-wider text-slate-500">
                       Ready for Allocation
                     </p>
                   )}
@@ -523,7 +523,7 @@ export default function AdminLotArena({
         <AdminTableContainer
           footer={
             totalPages > 1 ? (
-              <div className="flex items-center justify-between border-t border-white/[0.08] px-4 py-3 text-xs text-slate-400">
+              <div className="flex items-center justify-between border-t border-slate-900/[0.08] dark:border-white/[0.08] px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
                 <span>
                   Page {page} of {totalPages}
                 </span>
@@ -532,7 +532,7 @@ export default function AdminLotArena({
                     type="button"
                     disabled={page <= 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    className="rounded-lg border border-white/15 p-1.5 disabled:opacity-40"
+                    className="rounded-lg border border-slate-300/80 dark:border-white/15 p-1.5 disabled:opacity-40"
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </button>
@@ -540,7 +540,7 @@ export default function AdminLotArena({
                     type="button"
                     disabled={page >= totalPages}
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    className="rounded-lg border border-white/15 p-1.5 disabled:opacity-40"
+                    className="rounded-lg border border-slate-300/80 dark:border-white/15 p-1.5 disabled:opacity-40"
                   >
                     <ChevronRight className="h-4 w-4" />
                   </button>
@@ -556,7 +556,7 @@ export default function AdminLotArena({
                   <button
                     type="button"
                     onClick={() => toggleSort('sequence')}
-                    className="inline-flex items-center gap-1 hover:text-white"
+                    className="inline-flex items-center gap-1 hover:text-slate-950 dark:hover:text-white"
                   >
                     DEXUS ID
                     <ArrowUpDown className="h-3 w-3" />
@@ -566,7 +566,7 @@ export default function AdminLotArena({
                   <button
                     type="button"
                     onClick={() => toggleSort('lotName')}
-                    className="inline-flex items-center gap-1 hover:text-white"
+                    className="inline-flex items-center gap-1 hover:text-slate-950 dark:hover:text-white"
                   >
                     Lot Name
                     <ArrowUpDown className="h-3 w-3" />
@@ -576,7 +576,7 @@ export default function AdminLotArena({
                   <button
                     type="button"
                     onClick={() => toggleSort('collegeName')}
-                    className="inline-flex items-center gap-1 hover:text-white"
+                    className="inline-flex items-center gap-1 hover:text-slate-950 dark:hover:text-white"
                   >
                     College
                     <ArrowUpDown className="h-3 w-3" />
@@ -586,7 +586,7 @@ export default function AdminLotArena({
                   <button
                     type="button"
                     onClick={() => toggleSort('departmentName')}
-                    className="inline-flex items-center gap-1 hover:text-white"
+                    className="inline-flex items-center gap-1 hover:text-slate-950 dark:hover:text-white"
                   >
                     Department
                     <ArrowUpDown className="h-3 w-3" />
@@ -611,7 +611,7 @@ export default function AdminLotArena({
                           value={row.dexusNumber}
                           mono
                           lines={1}
-                          className="font-bold text-cyan-300"
+                          className="font-bold text-cyan-700 dark:text-cyan-300"
                         />
                       </AdminTd>
                       <AdminTd>
@@ -619,7 +619,7 @@ export default function AdminLotArena({
                           <LotEmblem lot={row} size={28} className="shrink-0" />
                           <span
                             title={row.name}
-                            className="truncate font-display font-bold text-white"
+                            className="truncate font-display font-bold text-slate-900 dark:text-white"
                           >
                             {row.name}
                           </span>
@@ -629,7 +629,7 @@ export default function AdminLotArena({
                         <AdminCellText
                           value={row.collegeName}
                           lines={2}
-                          className="text-slate-200"
+                          className="text-slate-700 dark:text-slate-200"
                         />
                       </AdminTd>
                       <AdminTd>
@@ -637,7 +637,7 @@ export default function AdminLotArena({
                           value={row.departmentName}
                           mono
                           lines={2}
-                          className="text-xs text-slate-300"
+                          className="text-xs text-slate-600 dark:text-slate-300"
                         />
                       </AdminTd>
                       <AdminTd>
@@ -645,16 +645,16 @@ export default function AdminLotArena({
                           value={teamEmail}
                           mono
                           lines={1}
-                          className="text-xs text-cyan-200"
+                          className="text-xs text-cyan-700 dark:text-cyan-200"
                         />
                       </AdminTd>
                       <AdminTd>
                         {isAllocated ? (
-                          <span className="inline-flex whitespace-nowrap rounded-full border border-cyan-400/35 bg-cyan-400/10 px-2.5 py-0.5 font-mono text-[10px] font-bold text-cyan-300">
+                          <span className="inline-flex whitespace-nowrap rounded-full border border-cyan-400/35 bg-cyan-400/10 px-2.5 py-0.5 font-mono text-[10px] font-bold text-cyan-700 dark:text-cyan-300">
                             Allocated
                           </span>
                         ) : (
-                          <span className="inline-flex whitespace-nowrap rounded-full border border-emerald-400/35 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-300">
+                          <span className="inline-flex whitespace-nowrap rounded-full border border-emerald-400/35 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
                             Available
                           </span>
                         )}
@@ -689,7 +689,7 @@ export default function AdminLotArena({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setSelectedLot(null)}
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-3 backdrop-blur-md sm:p-6"
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 dark:bg-black/$1 p-3 backdrop-blur-md sm:p-6"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
@@ -701,43 +701,43 @@ export default function AdminLotArena({
               <button
                 type="button"
                 onClick={() => setSelectedLot(null)}
-                className="absolute right-4 top-4 rounded-full border border-white/15 bg-[#06070B] p-2 text-slate-300 hover:text-white"
+                className="absolute right-4 top-4 rounded-full border border-slate-300/80 dark:border-white/15 bg-[#06070B] p-2 text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
 
-              <div className="flex flex-wrap items-center gap-4 border-b border-white/[0.08] pb-5 pr-10">
+              <div className="flex flex-wrap items-center gap-4 border-b border-slate-900/[0.08] dark:border-white/[0.08] pb-5 pr-10">
                 <LotEmblem lot={selectedLot} size={64} animate />
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-cyan-300">
+                    <span className="font-mono text-xs font-bold text-cyan-700 dark:text-cyan-300">
                       {selectedAllocation ? selectedAllocation.dexusNumber : `LOT #${selectedLot.order}`}
                     </span>
                     <span
                       className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase ${
                         selectedAllocation
-                          ? 'bg-cyan-400/15 text-cyan-300'
-                          : 'bg-emerald-500/15 text-emerald-300'
+                          ? 'bg-cyan-400/15 text-cyan-700 dark:text-cyan-300'
+                          : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                       }`}
                     >
                       {selectedAllocation ? 'Allocated' : 'Available'}
                     </span>
                   </div>
-                  <h3 className="mt-1 font-display text-2xl font-bold text-white">
+                  <h3 className="mt-1 font-display text-2xl font-bold text-slate-900 dark:text-white">
                     {selectedLot.name}
                   </h3>
-                  <p className="text-xs text-slate-400">{selectedLot.tagline}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{selectedLot.tagline}</p>
                 </div>
               </div>
 
               {actionMsg && (
-                <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-400/40 bg-emerald-500/10 p-3 text-xs text-emerald-200">
+                <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-400/40 bg-emerald-500/10 p-3 text-xs text-emerald-700 dark:text-emerald-200">
                   <CheckCircle2 className="h-4 w-4 shrink-0" />
                   <span>{actionMsg}</span>
                 </div>
               )}
               {actionErr && (
-                <div className="mt-4 flex items-center gap-2 rounded-xl border border-rose-400/40 bg-rose-500/10 p-3 text-xs text-rose-200">
+                <div className="mt-4 flex items-center gap-2 rounded-xl border border-rose-400/40 bg-rose-500/10 p-3 text-xs text-rose-700 dark:text-rose-200">
                   <AlertTriangle className="h-4 w-4 shrink-0" />
                   <span>{actionErr}</span>
                 </div>
@@ -745,28 +745,28 @@ export default function AdminLotArena({
 
               {selectedAllocation ? (
                 <div className="mt-5 space-y-6">
-                  <div className="grid gap-4 rounded-xl border border-white/10 bg-[#06070B]/75 p-4 sm:grid-cols-2">
+                  <div className="grid gap-4 rounded-xl border border-slate-300/80 dark:border-white/10 bg-slate-50/95 dark:bg-[#06070B]/75 p-4 sm:grid-cols-2">
                     <div>
-                      <div className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                      <div className="font-mono text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
                         College
                       </div>
-                      <div className="mt-0.5 text-sm font-bold text-white">
+                      <div className="mt-0.5 text-sm font-bold text-slate-900 dark:text-white">
                         {selectedAllocation.collegeName}
                       </div>
                     </div>
                     <div>
-                      <div className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                      <div className="font-mono text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
                         Department
                       </div>
-                      <div className="mt-0.5 text-sm font-bold text-cyan-300">
+                      <div className="mt-0.5 text-sm font-bold text-cyan-700 dark:text-cyan-300">
                         {selectedAllocation.departmentName}
                       </div>
                     </div>
                     <div>
-                      <div className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                      <div className="font-mono text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
                         Assigned Date
                       </div>
-                      <div className="mt-0.5 font-mono text-xs text-slate-300">
+                      <div className="mt-0.5 font-mono text-xs text-slate-600 dark:text-slate-300">
                         {selectedAllocation.assignedAtIso
                           ? new Date(selectedAllocation.assignedAtIso).toLocaleString()
                           : 'Recorded'}
@@ -776,9 +776,9 @@ export default function AdminLotArena({
                       <button
                         type="button"
                         onClick={() => setShowIdentityCard((v) => !v)}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.05] px-4 py-2 text-xs font-semibold text-white hover:border-cyan-400/50"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-slate-300/80 dark:border-white/15 bg-slate-100/80 dark:bg-white/[0.05] px-4 py-2 text-xs font-semibold text-slate-900 dark:text-white hover:border-cyan-400/50"
                       >
-                        <IdCard className="h-4 w-4 text-cyan-300" />
+                        <IdCard className="h-4 w-4 text-cyan-700 dark:text-cyan-300" />
                         {showIdentityCard ? 'Hide Identity Card' : 'View Identity Card'}
                       </button>
                     </div>
@@ -790,12 +790,12 @@ export default function AdminLotArena({
 
                   {/* Registered Students & Event Entries */}
                   <div>
-                    <h4 className="mb-2.5 flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-slate-300">
-                      <Users className="h-4 w-4 text-cyan-300" />
+                    <h4 className="mb-2.5 flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                      <Users className="h-4 w-4 text-cyan-700 dark:text-cyan-300" />
                       Department Registrations ({selectedDeptRegs.length}) · Students ({selectedDeptStudents.length})
                     </h4>
                     {selectedDeptRegs.length === 0 ? (
-                      <p className="rounded-xl border border-white/[0.08] bg-[#06070B]/60 p-3 text-xs text-slate-400">
+                      <p className="rounded-xl border border-slate-900/[0.08] dark:border-white/[0.08] bg-slate-50/95 dark:bg-[#06070B]/60 p-3 text-xs text-slate-500 dark:text-slate-400">
                         No active registration documents linked to this college-department yet.
                       </p>
                     ) : (
@@ -803,13 +803,13 @@ export default function AdminLotArena({
                         {selectedDeptRegs.map((r) => (
                           <div
                             key={r.registrationId}
-                            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.08] bg-[#06070B]/70 px-3.5 py-2.5 text-xs"
+                            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-900/[0.08] dark:border-white/[0.08] bg-slate-50/95 dark:bg-[#06070B]/70 px-3.5 py-2.5 text-xs"
                           >
                             <div>
-                              <span className="font-mono font-bold text-cyan-300">{r.registrationId}</span>
-                              <span className="ml-2 font-semibold text-white">{r.eventName}</span>
+                              <span className="font-mono font-bold text-cyan-700 dark:text-cyan-300">{r.registrationId}</span>
+                              <span className="ml-2 font-semibold text-slate-900 dark:text-white">{r.eventName}</span>
                             </div>
-                            <div className="text-slate-400">
+                            <div className="text-slate-500 dark:text-slate-400">
                               {(r.members || [])
                                 .map((m) => {
                                   const indProg = m.individualProgramme || m.programme;
@@ -826,13 +826,13 @@ export default function AdminLotArena({
                   {/* Audit History */}
                   {Array.isArray(selectedAllocation.auditHistory) && selectedAllocation.auditHistory.length > 0 && (
                     <div>
-                      <h4 className="mb-2 flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-slate-400">
+                      <h4 className="mb-2 flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                         <History className="h-3.5 w-3.5" />
                         Audit History
                       </h4>
-                      <div className="space-y-1.5 text-xs text-slate-400">
+                      <div className="space-y-1.5 text-xs text-slate-500 dark:text-slate-400">
                         {selectedAllocation.auditHistory.map((h, i) => (
-                          <div key={i} className="rounded-lg border border-white/[0.06] bg-[#06070B]/60 px-3 py-2 font-mono text-[11px]">
+                          <div key={i} className="rounded-lg border border-slate-900/[0.08] dark:border-white/[0.06] bg-slate-50/95 dark:bg-[#06070B]/60 px-3 py-2 font-mono text-[11px]">
                             [{h.action}] {h.fromLotName ? `${h.fromLotName} → ${h.toLotName}` : h.lotName} ({h.dexusNumber}) — {h.reason}
                           </div>
                         ))}
@@ -841,19 +841,19 @@ export default function AdminLotArena({
                   )}
 
                   {/* F. Exceptional Reassignment */}
-                  <div className="border-t border-white/[0.08] pt-4">
+                  <div className="border-t border-slate-900/[0.08] dark:border-white/[0.08] pt-4">
                     {!reassignOpen ? (
                       <button
                         type="button"
                         onClick={() => setReassignOpen(true)}
-                        className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-amber-300 hover:underline"
+                        className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-amber-800 dark:text-amber-300 hover:underline"
                       >
                         <ShieldAlert className="h-3.5 w-3.5" />
                         Exceptional Lot Reassignment (Audit Logged)
                       </button>
                     ) : (
                       <form onSubmit={handleReassign} className="space-y-3 rounded-xl border border-amber-400/30 bg-amber-500/[0.06] p-4">
-                        <p className="text-xs text-amber-200">
+                        <p className="text-xs text-amber-800 dark:text-amber-200">
                           Reassigning replaces the lot name while keeping <strong>{selectedAllocation.dexusNumber}</strong> permanent. Only unused lots are selectable.
                         </p>
                         <div>
@@ -884,7 +884,7 @@ export default function AdminLotArena({
                             className="dexus-input text-xs"
                           />
                         </div>
-                        <label className="flex items-center gap-2 text-xs text-slate-300">
+                        <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
                           <input
                             type="checkbox"
                             checked={reassignConfirmed}
@@ -903,7 +903,7 @@ export default function AdminLotArena({
                           <button
                             type="button"
                             onClick={() => setReassignOpen(false)}
-                            className="rounded-lg border border-white/15 px-3 py-2 text-xs text-slate-300"
+                            className="rounded-lg border border-slate-300/80 dark:border-white/15 px-3 py-2 text-xs text-slate-600 dark:text-slate-300"
                           >
                             Cancel
                           </button>
@@ -915,7 +915,7 @@ export default function AdminLotArena({
               ) : (
                 /* Manual Allocation for AVAILABLE Lot */
                 <form onSubmit={handleManualAllocate} className="mt-5 space-y-4">
-                  <p className="text-xs text-slate-300">
+                  <p className="text-xs text-slate-600 dark:text-slate-300">
                     Manually assign <strong>{selectedLot.name}</strong> to a participating college and department. The next sequential DEXUS number will be assigned atomically.
                   </p>
                   <div className="grid gap-3 sm:grid-cols-2">
@@ -945,7 +945,7 @@ export default function AdminLotArena({
                   <button
                     type="submit"
                     disabled={busy}
-                    className="dexus-shimmer-btn inline-flex items-center gap-2 rounded-full bg-white px-6 py-2.5 text-xs font-bold text-[#06070B] disabled:opacity-50"
+                    className="dexus-shimmer-btn inline-flex items-center gap-2 rounded-full bg-[#0B1220] px-6 py-2.5 text-xs font-bold text-white dark:bg-white dark:text-[#06070B] disabled:opacity-50"
                   >
                     <Sparkles className="h-3.5 w-3.5" />
                     {busy ? 'Allocating...' : `Allocate ${selectedLot.name}`}

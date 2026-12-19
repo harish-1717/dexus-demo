@@ -71,8 +71,8 @@ export default function AdminEvents({ events, onRefresh }) {
   return (
     <div className="space-y-6">
       <form onSubmit={handleSubmit} className="dexus-glass rounded-3xl p-6">
-        <h3 className="flex items-center gap-2 font-display text-base font-bold text-white">
-          <Sparkles className="h-5 w-5 text-[#04D2FD]" />
+        <h3 className="flex items-center gap-2 font-display text-base font-bold text-slate-900 dark:text-white">
+          <Sparkles className="h-5 w-5 text-cyan-700 dark:text-[#04D2FD]" />
           {editingId ? 'Edit Event' : 'Create New Event'}
         </h3>
 
@@ -146,7 +146,7 @@ export default function AdminEvents({ events, onRefresh }) {
           </div>
 
           <div className="flex items-end gap-4 pb-2">
-            <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-200">
+            <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-700 dark:text-slate-200">
               <input
                 type="checkbox"
                 checked={form.teamBased}
@@ -155,7 +155,7 @@ export default function AdminEvents({ events, onRefresh }) {
               />
               Team Based
             </label>
-            <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-200">
+            <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-700 dark:text-slate-200">
               <input
                 type="checkbox"
                 checked={form.registrationOpen}
@@ -200,13 +200,13 @@ export default function AdminEvents({ events, onRefresh }) {
           </div>
         </div>
 
-        {error && <p className="mt-2 text-xs text-rose-300">{error}</p>}
+        {error && <p className="mt-2 text-xs text-rose-700 dark:text-rose-300">{error}</p>}
 
         <div className="mt-4 flex gap-3">
           <button
             type="submit"
             disabled={busy}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#04D2FD] to-[#D946EF] px-5 py-2.5 text-xs font-bold text-white disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#04D2FD] to-[#D946EF] px-5 py-2.5 text-xs font-bold text-slate-900 dark:text-white disabled:opacity-50"
           >
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
             {editingId ? 'Update Event' : 'Create Event'}
@@ -218,7 +218,7 @@ export default function AdminEvents({ events, onRefresh }) {
                 setEditingId(null);
                 setForm(EMPTY_EVENT);
               }}
-              className="rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-semibold text-slate-300"
+              className="rounded-xl border border-slate-300/80 dark:border-white/15 bg-slate-100/80 dark:bg-white/5 px-4 py-2.5 text-xs font-semibold text-slate-600 dark:text-slate-300"
             >
               Cancel Edit
             </button>
@@ -233,24 +233,24 @@ export default function AdminEvents({ events, onRefresh }) {
             <div>
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-[#40F0FF]">
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-cyan-700 dark:text-[#40F0FF]">
                     {ev.category}
                   </span>
-                  <h4 className="font-display text-lg font-bold text-white">{ev.name}</h4>
+                  <h4 className="font-display text-lg font-bold text-slate-900 dark:text-white">{ev.name}</h4>
                 </div>
                 <span
                   className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
                     ev.registrationOpen
-                      ? 'bg-emerald-500/20 text-emerald-300'
-                      : 'bg-rose-500/20 text-rose-300'
+                      ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                      : 'bg-rose-500/20 text-rose-700 dark:text-rose-300'
                   }`}
                 >
                   {ev.registrationOpen ? 'Open' : 'Closed'}
                 </span>
               </div>
-              <p className="mt-2 line-clamp-2 text-xs text-slate-300">{ev.description}</p>
-              <div className="mt-3 flex flex-wrap gap-3 text-xs text-slate-400">
-                <span className="font-semibold text-amber-300">
+              <p className="mt-2 line-clamp-2 text-xs text-slate-600 dark:text-slate-300">{ev.description}</p>
+              <div className="mt-3 flex flex-wrap gap-3 text-xs text-slate-500 dark:text-slate-400">
+                <span className="font-semibold text-amber-800 dark:text-amber-300">
                   ₹{ev.registrationFee} ({ev.pricingModel === 'per_team' ? 'per team' : 'per person'})
                 </span>
                 <span>
@@ -260,7 +260,7 @@ export default function AdminEvents({ events, onRefresh }) {
               </div>
             </div>
 
-            <div className="mt-4 flex flex-wrap gap-2 border-t border-white/10 pt-3">
+            <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-300/80 dark:border-white/10 pt-3">
               <button
                 type="button"
                 onClick={() => {
@@ -279,7 +279,7 @@ export default function AdminEvents({ events, onRefresh }) {
                     schedule: ev.schedule || '',
                   });
                 }}
-                className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-slate-200 hover:border-cyan-400/40"
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-300/80 dark:border-white/15 bg-slate-100/80 dark:bg-white/5 px-3 py-1.5 text-xs text-slate-700 dark:text-slate-200 hover:border-cyan-400/40"
               >
                 <Edit3 className="h-3.5 w-3.5" />
                 Edit
@@ -291,14 +291,14 @@ export default function AdminEvents({ events, onRefresh }) {
                   invalidateEventsCache();
                   await onRefresh();
                 }}
-                className="rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-3 py-1.5 text-xs font-semibold text-[#40F0FF]"
+                className="rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-3 py-1.5 text-xs font-semibold text-cyan-700 dark:text-[#40F0FF]"
               >
                 {ev.registrationOpen ? 'Close Reg' : 'Open Reg'}
               </button>
               <button
                 type="button"
                 onClick={() => handleDelete(ev)}
-                className="ml-auto inline-flex items-center gap-1 rounded-lg border border-rose-400/30 bg-rose-500/10 px-3 py-1.5 text-xs text-rose-300 hover:bg-rose-500/20"
+                className="ml-auto inline-flex items-center gap-1 rounded-lg border border-rose-400/30 bg-rose-500/10 px-3 py-1.5 text-xs text-rose-700 dark:text-rose-300 hover:bg-rose-500/20"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 Delete

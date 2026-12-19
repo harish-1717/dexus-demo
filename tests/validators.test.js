@@ -136,4 +136,19 @@ describe('DEXUS 2K26 Validators & Utilities', () => {
       calculateRegistrationTotal({ pricingModel: 'per_team', unitFee: 500, participantCount: 3 })
     ).toBe(500);
   });
+
+  it('validates online vs offline payment modes and optional offline transactionId', () => {
+    // Online requires valid transactionId
+    expect(validatePaymentStep({ paymentMode: 'online', transactionId: '' })).toHaveProperty('transactionId');
+    expect(validatePaymentStep({ paymentMode: 'online', transactionId: '123' })).toHaveProperty('transactionId');
+    expect(validatePaymentStep({ paymentMode: 'online', transactionId: 'UPI4358901234' })).toEqual({});
+
+    // Offline allows empty or optional transactionId
+    expect(validatePaymentStep({ paymentMode: 'offline', transactionId: '' })).toEqual({});
+    expect(validatePaymentStep({ paymentMode: 'offline', transactionId: null })).toEqual({});
+    expect(validatePaymentStep({ paymentMode: 'offline', transactionId: 'CASH-101' })).toEqual({});
+
+    // Invalid payment mode rejected
+    expect(validatePaymentStep({ paymentMode: 'crypto', transactionId: 'UPI4358901234' })).toHaveProperty('paymentMode');
+  });
 });

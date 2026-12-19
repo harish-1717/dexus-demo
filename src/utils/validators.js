@@ -8,6 +8,13 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MOBILE_RE = /^[6-9]\d{9}$/;
 const TRANSACTION_RE = /^[A-Za-z0-9\-_]{6,40}$/;
 
+export const PAYMENT_MODES = ['online', 'offline'];
+
+export function normalizePaymentMode(mode) {
+  if (mode === undefined || mode === null || mode === '') return 'online';
+  return String(mode).trim().toLowerCase();
+}
+
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 const ALLOWED_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 
@@ -57,12 +64,22 @@ export function validateEventsStep(selectedEvents) {
   return errors;
 }
 
-export function validatePaymentStep(data) {
+export function validatePaymentStep(data = {}) {
   const errors = {};
+  const paymentMode = normalizePaymentMode(data.paymentMode);
+  if (!PAYMENT_MODES.includes(paymentMode)) {
+    errors.paymentMode = 'Select a valid payment mode (Online or Offline).';
+    return errors;
+  }
+
   const tx = (data.transactionId || '').trim();
-  if (!TRANSACTION_RE.test(tx)) {
-    errors.transactionId =
-      'Enter a valid UPI / Bank transaction reference ID (6–40 alphanumeric characters).';
+  if (paymentMode === 'online') {
+    if (!TRANSACTION_RE.test(tx)) {
+      errors.transactionId =
+        'Enter a valid UPI / Bank transaction reference ID (6–40 alphanumeric characters).';
+    }
+  } else if (tx.length > 40) {
+    errors.transactionId = 'Reference ID must be 40 characters or fewer.';
   }
   return errors;
 }

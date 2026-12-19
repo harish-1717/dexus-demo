@@ -89,8 +89,8 @@ export function AdminColleges({ colleges, departments, registrations, onRefresh 
   return (
     <div className="space-y-6">
       <form onSubmit={handleSubmit} className="dexus-glass rounded-3xl p-6">
-        <h3 className="flex items-center gap-2 font-display text-base font-bold text-white">
-          <Building2 className="h-5 w-5 text-[#04D2FD]" />
+        <h3 className="flex items-center gap-2 font-display text-base font-bold text-slate-900 dark:text-white">
+          <Building2 className="h-5 w-5 text-cyan-700 dark:text-[#04D2FD]" />
           {editingId ? 'Edit College' : 'Add New College'}
         </h3>
 
@@ -127,13 +127,13 @@ export function AdminColleges({ colleges, departments, registrations, onRefresh 
           </div>
         </div>
 
-        {error && <p className="mt-2 text-xs text-rose-300">{error}</p>}
+        {error && <p className="mt-2 text-xs text-rose-700 dark:text-rose-300">{error}</p>}
 
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <button
             type="submit"
             disabled={busy}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#04D2FD] to-[#D946EF] px-5 py-2.5 text-xs font-bold text-white disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#04D2FD] to-[#D946EF] px-5 py-2.5 text-xs font-bold text-slate-900 dark:text-white disabled:opacity-50"
           >
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
             {editingId ? 'Update College' : 'Add College'}
@@ -145,7 +145,7 @@ export function AdminColleges({ colleges, departments, registrations, onRefresh 
                 setEditingId(null);
                 setForm({ name: '', code: '', location: '', active: true });
               }}
-              className="rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-semibold text-slate-300"
+              className="rounded-xl border border-slate-300/80 dark:border-white/15 bg-slate-100/80 dark:bg-white/5 px-4 py-2.5 text-xs font-semibold text-slate-600 dark:text-slate-300"
             >
               Cancel Edit
             </button>
@@ -179,7 +179,7 @@ export function AdminColleges({ colleges, departments, registrations, onRefresh 
                         value={c.name}
                         subValue={c.location || ''}
                         lines={2}
-                        className="font-semibold text-white"
+                        className="font-semibold text-slate-900 dark:text-white"
                       />
                     </AdminTd>
                     <AdminTd>
@@ -187,21 +187,21 @@ export function AdminColleges({ colleges, departments, registrations, onRefresh 
                         value={c.code}
                         mono
                         lines={1}
-                        className="font-semibold text-[#40F0FF]"
+                        className="font-semibold text-cyan-700 dark:text-[#40F0FF]"
                       />
                     </AdminTd>
                     <AdminTd align="right">
-                      <span className="font-mono text-slate-300">{deptCount}</span>
+                      <span className="font-mono text-slate-600 dark:text-slate-300">{deptCount}</span>
                     </AdminTd>
                     <AdminTd align="right">
-                      <span className="font-mono text-slate-300">{regCount}</span>
+                      <span className="font-mono text-slate-600 dark:text-slate-300">{regCount}</span>
                     </AdminTd>
                     <AdminTd>
                       <span
                         className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                           c.active
-                            ? 'bg-emerald-500/20 text-emerald-300'
-                            : 'bg-rose-500/20 text-rose-300'
+                            ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                            : 'bg-rose-500/20 text-rose-700 dark:text-rose-300'
                         }`}
                       >
                         {c.active ? <CheckCircle2 className="h-3 w-3 shrink-0" /> : <XCircle className="h-3 w-3 shrink-0" />}
@@ -288,7 +288,7 @@ export function AdminDepartments({ colleges, departments, students, onRefresh })
   return (
     <div className="space-y-6">
       <form onSubmit={handleSubmit} className="dexus-glass rounded-3xl p-6">
-        <h3 className="flex items-center gap-2 font-display text-base font-bold text-white">
+        <h3 className="flex items-center gap-2 font-display text-base font-bold text-slate-900 dark:text-white">
           <GraduationCap className="h-5 w-5 text-[#D946EF]" />
           {editingId ? 'Edit Department' : 'Add New Department'}
         </h3>
@@ -321,13 +321,13 @@ export function AdminDepartments({ colleges, departments, students, onRefresh })
           </div>
         </div>
 
-        {error && <p className="mt-2 text-xs text-rose-300">{error}</p>}
+        {error && <p className="mt-2 text-xs text-rose-700 dark:text-rose-300">{error}</p>}
 
         <div className="mt-4 flex gap-3">
           <button
             type="submit"
             disabled={busy}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#04D2FD] to-[#D946EF] px-5 py-2.5 text-xs font-bold text-white disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#04D2FD] to-[#D946EF] px-5 py-2.5 text-xs font-bold text-slate-900 dark:text-white disabled:opacity-50"
           >
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
             {editingId ? 'Update Department' : 'Add Department'}
@@ -339,7 +339,7 @@ export function AdminDepartments({ colleges, departments, students, onRefresh })
                 setEditingId(null);
                 setForm({ name: '', collegeId: colleges[0]?.id || '', active: true });
               }}
-              className="rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-semibold text-slate-300"
+              className="rounded-xl border border-slate-300/80 dark:border-white/15 bg-slate-100/80 dark:bg-white/5 px-4 py-2.5 text-xs font-semibold text-slate-600 dark:text-slate-300"
             >
               Cancel Edit
             </button>
@@ -348,7 +348,7 @@ export function AdminDepartments({ colleges, departments, students, onRefresh })
       </form>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="text-xs text-slate-400">
+        <span className="text-xs text-slate-500 dark:text-slate-400">
           Showing {filteredDepts.length} departments ({departments.filter((d) => d.isCustom).length} custom)
         </span>
         <select
@@ -394,12 +394,12 @@ export function AdminDepartments({ colleges, departments, students, onRefresh })
                       <div className="flex min-w-0 flex-wrap items-center gap-2">
                         <span
                           title={d.name || undefined}
-                          className="line-clamp-2 break-words font-semibold text-white"
+                          className="line-clamp-2 break-words font-semibold text-slate-900 dark:text-white"
                         >
                           {d.name || '—'}
                         </span>
                         {d.isCustom && (
-                          <span className="shrink-0 rounded-full border border-fuchsia-400/35 bg-fuchsia-400/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-fuchsia-200">
+                          <span className="shrink-0 rounded-full border border-fuchsia-400/35 bg-fuchsia-400/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-fuchsia-700 dark:text-fuchsia-200">
                             Custom
                           </span>
                         )}
@@ -407,7 +407,7 @@ export function AdminDepartments({ colleges, departments, students, onRefresh })
                       {d.isCustom && d.createdBy && (
                         <p
                           title={`Added by team UID: ${d.createdBy}`}
-                          className="mt-0.5 truncate font-mono text-[10px] font-normal text-slate-400"
+                          className="mt-0.5 truncate font-mono text-[10px] font-normal text-slate-500 dark:text-slate-400"
                         >
                           Added by team UID: {String(d.createdBy).slice(0, 10)}…
                         </p>
@@ -417,18 +417,18 @@ export function AdminDepartments({ colleges, departments, students, onRefresh })
                       <AdminCellText
                         value={col?.name || d.collegeName || d.collegeId}
                         lines={2}
-                        className="text-slate-300"
+                        className="text-slate-600 dark:text-slate-300"
                       />
                     </AdminTd>
                     <AdminTd align="right">
-                      <span className="font-mono text-slate-300">{stuCount}</span>
+                      <span className="font-mono text-slate-600 dark:text-slate-300">{stuCount}</span>
                     </AdminTd>
                     <AdminTd>
                       <span
                         className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                           d.active
-                            ? 'bg-emerald-500/20 text-emerald-300'
-                            : 'bg-rose-500/20 text-rose-300'
+                            ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                            : 'bg-rose-500/20 text-rose-700 dark:text-rose-300'
                         }`}
                       >
                         {d.active ? <CheckCircle2 className="h-3 w-3 shrink-0" /> : <XCircle className="h-3 w-3 shrink-0" />}

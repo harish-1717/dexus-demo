@@ -598,9 +598,21 @@ export async function createRegistrationRecord({
   members,
   pricingModel = 'per_person',
   unitFee,
-  transactionId,
+  paymentMode = 'online',
+  transactionId = null,
 }) {
   requireDb();
+
+  const resolvedPaymentMode = String(paymentMode || 'online').trim().toLowerCase();
+  if (resolvedPaymentMode !== 'online' && resolvedPaymentMode !== 'offline') {
+    throw new Error('Invalid payment mode. Choose online or offline.');
+  }
+  const trimmedTx = typeof transactionId === 'string' ? transactionId.trim() : '';
+  if (resolvedPaymentMode === 'online' && !trimmedTx) {
+    throw new Error('Transaction ID is required for online payment.');
+  }
+  const resolvedTransactionId =
+    resolvedPaymentMode === 'offline' ? (trimmedTx || null) : trimmedTx;
 
   const resolvedCollegeId = collegeId || normalizeCollegeSlug(collegeName) || 'college';
   const resolvedDepartmentId = departmentId || normalizeCollegeSlug(departmentName) || 'department';
@@ -662,7 +674,8 @@ export async function createRegistrationRecord({
     unitFee: Number(unitFee) || 0,
     registrationFee: totalAmount,
     totalAmount,
-    transactionId: transactionId.trim(),
+    paymentMode: resolvedPaymentMode,
+    transactionId: resolvedTransactionId,
     paymentStatus: 'pending',
     registrationStatus: 'pending',
     adminRemarks: '',
@@ -805,9 +818,21 @@ export async function createMultiEventRegistrations({
   departmentName,
   departmentSelection = null,
   eventEntries,
-  transactionId,
+  paymentMode = 'online',
+  transactionId = null,
 }) {
   requireDb();
+
+  const resolvedPaymentMode = String(paymentMode || 'online').trim().toLowerCase();
+  if (resolvedPaymentMode !== 'online' && resolvedPaymentMode !== 'offline') {
+    throw new Error('Invalid payment mode. Choose online or offline.');
+  }
+  const trimmedTx = typeof transactionId === 'string' ? transactionId.trim() : '';
+  if (resolvedPaymentMode === 'online' && !trimmedTx) {
+    throw new Error('Transaction ID is required for online payment.');
+  }
+  const resolvedTransactionId =
+    resolvedPaymentMode === 'offline' ? (trimmedTx || null) : trimmedTx;
 
   if (!Array.isArray(eventEntries) || eventEntries.length === 0) {
     throw new Error('Select at least one event to register.');
@@ -1067,7 +1092,8 @@ export async function createMultiEventRegistrations({
       registrationFee: eventTotal,
       totalAmount: eventTotal,
       batchTotalAmount: grandTotal,
-      transactionId: transactionId.trim(),
+      paymentMode: resolvedPaymentMode,
+      transactionId: resolvedTransactionId,
       paymentStatus: 'pending',
       registrationStatus: 'pending',
       adminRemarks: '',

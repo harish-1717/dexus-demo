@@ -47,6 +47,7 @@ function validRegistrationData(userId, overrides = {}) {
     totalAmount: 200,
     paymentStatus: 'pending',
     registrationStatus: 'pending',
+    paymentMode: 'online',
     transactionId: 'UPI435812904412',
     verifiedBy: null,
     verifiedAt: null,

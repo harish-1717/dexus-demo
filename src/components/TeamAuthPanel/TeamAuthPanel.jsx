@@ -13,6 +13,7 @@ import {
   KeyRound,
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import { useTheme } from '../../hooks/useTheme';
 import { getFriendlyAuthError } from '../../firebase/auth';
 import { DEPARTMENT_INFO } from '../../data/symposiumData';
 import { scaleReveal } from '../../animations/variants';
@@ -32,6 +33,7 @@ export default function TeamAuthPanel({
     signInWithEmail,
     resetPasswordWithEmail,
   } = useAuth();
+  const { isDark } = useTheme();
 
   const [mode, setMode] = useState(defaultMode); // 'register' | 'login' | 'reset'
   const [email, setEmail] = useState('');
@@ -125,23 +127,25 @@ export default function TeamAuthPanel({
     >
       <div className="text-center">
         <img
-          src={DEPARTMENT_INFO.dexusLogoUrl}
+          src={isDark ? DEPARTMENT_INFO.dexusLogoUrl : DEPARTMENT_INFO.dexusLogoLightUrl}
           onError={(e) => {
-            e.currentTarget.src = DEPARTMENT_INFO.dexusLogoFallbackUrl;
+            e.currentTarget.src = isDark
+              ? DEPARTMENT_INFO.dexusLogoFallbackUrl
+              : DEPARTMENT_INFO.dexusLogoLightFallbackUrl;
           }}
           alt="DEXUS 2K26"
           className="mx-auto mb-4 h-12 w-auto sm:h-14"
         />
 
-        <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-cyan-300">
+        <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-cyan-700 dark:text-cyan-300">
           {stepLabel}
         </span>
 
-        <h3 className="mt-2 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
+        <h3 className="mt-2 font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
           {activeHeading}
         </h3>
 
-        <p className="mt-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
+        <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">
           {subheading}
         </p>
       </div>
@@ -149,7 +153,7 @@ export default function TeamAuthPanel({
       {/* Mode Switcher */}
       {mode !== 'reset' && (
         <div
-          className="mt-6 grid grid-cols-2 gap-1.5 rounded-xl border border-white/10 bg-[#050814] p-1"
+          className="mt-6 grid grid-cols-2 gap-1.5 rounded-xl border border-slate-300/80 bg-slate-200/75 p-1 dark:border-white/10 dark:bg-[#050814]"
           role="tablist"
           aria-label="Team Authentication Mode"
         >
@@ -160,8 +164,8 @@ export default function TeamAuthPanel({
             onClick={() => switchMode('register')}
             className={`min-h-[42px] rounded-lg px-3 text-xs font-bold transition sm:text-sm ${
               mode === 'register'
-                ? 'bg-gradient-to-r from-[#04D2FD]/25 to-[#7C3AED]/25 text-white border border-cyan-400/40'
-                : 'text-slate-400 hover:text-white'
+                ? 'border border-cyan-600/35 bg-white text-slate-950 shadow-sm dark:border-cyan-400/40 dark:bg-gradient-to-r dark:from-[#04D2FD]/25 dark:to-[#7C3AED]/25 dark:text-white dark:shadow-none'
+                : 'text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white'
             }`}
           >
             New Team Register
@@ -173,8 +177,8 @@ export default function TeamAuthPanel({
             onClick={() => switchMode('login')}
             className={`min-h-[42px] rounded-lg px-3 text-xs font-bold transition sm:text-sm ${
               mode === 'login'
-                ? 'bg-gradient-to-r from-[#04D2FD]/25 to-[#7C3AED]/25 text-white border border-cyan-400/40'
-                : 'text-slate-400 hover:text-white'
+                ? 'border border-cyan-600/35 bg-white text-slate-950 shadow-sm dark:border-cyan-400/40 dark:bg-gradient-to-r dark:from-[#04D2FD]/25 dark:to-[#7C3AED]/25 dark:text-white dark:shadow-none'
+                : 'text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white'
             }`}
           >
             Team Sign In
@@ -183,11 +187,11 @@ export default function TeamAuthPanel({
       )}
 
       {!isFirebaseConfigured && (
-        <div className="mt-5 flex items-start gap-3 rounded-xl border border-amber-400/40 bg-amber-500/10 p-3.5 text-left text-xs text-amber-200">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+        <div className="mt-5 flex items-start gap-3 rounded-xl border border-amber-600/35 bg-amber-50 p-3.5 text-left text-xs text-amber-900 dark:border-amber-400/40 dark:bg-amber-500/10 dark:text-amber-200">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
           <div>
             <p className="font-semibold">Firebase is not configured</p>
-            <p className="mt-1 text-amber-100/80">
+            <p className="mt-1 text-amber-800 dark:text-amber-100/80">
               Please verify your `.env` Firebase keys to enable Email &amp; Password authentication.
             </p>
           </div>
@@ -228,7 +232,7 @@ export default function TeamAuthPanel({
                 <button
                   type="button"
                   onClick={() => switchMode('reset')}
-                  className="text-[11px] font-semibold text-cyan-300 transition hover:text-cyan-200"
+                  className="text-[11px] font-semibold text-cyan-700 transition hover:text-cyan-600 dark:text-cyan-300 dark:hover:text-cyan-200"
                 >
                   Forgot password?
                 </button>
@@ -253,7 +257,7 @@ export default function TeamAuthPanel({
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-2 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition hover:bg-white/10 hover:text-white"
+                className="absolute right-2 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white"
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -285,7 +289,7 @@ export default function TeamAuthPanel({
                 type="button"
                 onClick={() => setShowConfirm((prev) => !prev)}
                 aria-label={showConfirm ? 'Hide confirm password' : 'Show confirm password'}
-                className="absolute right-2 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition hover:bg-white/10 hover:text-white"
+                className="absolute right-2 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white"
               >
                 {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -294,7 +298,7 @@ export default function TeamAuthPanel({
         )}
 
         {errorMsg && (
-          <div className="space-y-2 rounded-xl border border-rose-400/40 bg-rose-500/10 p-3.5 text-xs text-rose-200">
+          <div className="space-y-2 rounded-xl border border-rose-600/30 bg-rose-50 p-3.5 text-xs text-rose-800 dark:border-rose-400/40 dark:bg-rose-500/10 dark:text-rose-200">
             <div className="flex items-start gap-2.5">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{errorMsg}</span>
@@ -303,7 +307,7 @@ export default function TeamAuthPanel({
               <button
                 type="button"
                 onClick={() => switchMode('login')}
-                className="ml-6 inline-flex items-center gap-1 font-semibold text-cyan-300 underline hover:text-cyan-200"
+                className="ml-6 inline-flex items-center gap-1 font-semibold text-cyan-700 underline hover:text-cyan-600 dark:text-cyan-300 dark:hover:text-cyan-200"
               >
                 Sign In with this email instead
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -313,7 +317,7 @@ export default function TeamAuthPanel({
         )}
 
         {resetSentMsg && (
-          <div className="flex items-start gap-2.5 rounded-xl border border-emerald-400/40 bg-emerald-500/10 p-3.5 text-xs text-emerald-200">
+          <div className="flex items-start gap-2.5 rounded-xl border border-emerald-600/30 bg-emerald-50 p-3.5 text-xs text-emerald-800 dark:border-emerald-400/40 dark:bg-emerald-500/10 dark:text-emerald-200">
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{resetSentMsg}</span>
           </div>
@@ -324,10 +328,10 @@ export default function TeamAuthPanel({
           whileHover={{ scale: 1.01 }}
           whileTap={{ scale: 0.99 }}
           disabled={busy || !isFirebaseConfigured}
-          className="dexus-shimmer-btn inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-[#06070B] shadow-[0_12px_30px_rgba(255,255,255,0.12)] transition hover:bg-cyan-50 disabled:opacity-60"
+          className="dexus-shimmer-btn inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full bg-[#0B1220] px-6 py-3 text-sm font-bold text-white shadow-[0_12px_28px_rgba(11,18,32,0.18)] transition hover:bg-slate-800 disabled:opacity-60 dark:bg-white dark:text-[#06070B] dark:shadow-[0_12px_30px_rgba(255,255,255,0.12)] dark:hover:bg-cyan-50"
         >
           {busy ? (
-            <Loader2 className="h-4 w-4 animate-spin text-slate-800" />
+            <Loader2 className="h-4 w-4 animate-spin text-white dark:text-slate-800" />
           ) : (
             <ArrowRight className="h-4 w-4" />
           )}
@@ -350,20 +354,20 @@ export default function TeamAuthPanel({
           <button
             type="button"
             onClick={() => switchMode('login')}
-            className="w-full py-2 text-center text-xs font-semibold text-slate-300 transition hover:text-white"
+            className="w-full py-2 text-center text-xs font-semibold text-slate-600 transition hover:text-slate-950 dark:text-slate-300 dark:hover:text-white"
           >
             Back to Team Sign In
           </button>
         )}
       </form>
 
-      <div className="mt-6 flex flex-col items-center gap-2 border-t border-white/[0.08] pt-4 text-center font-mono text-[11px] text-slate-400">
-        <span className="inline-flex items-center gap-1.5 text-slate-300">
-          <Users className="h-3.5 w-3.5 text-cyan-300" />
+      <div className="mt-6 flex flex-col items-center gap-2 border-t border-slate-900/[0.08] pt-4 text-center font-mono text-[11px] text-slate-500 dark:border-white/[0.08] dark:text-slate-400">
+        <span className="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
+          <Users className="h-3.5 w-3.5 text-cyan-700 dark:text-cyan-300" />
           Shared by all members of one College &amp; Department
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <Lock className="h-3.5 w-3.5 text-emerald-300" />
+          <Lock className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-300" />
           Stays signed in on this browser until you sign out
         </span>
       </div>

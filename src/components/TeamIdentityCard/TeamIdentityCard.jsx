@@ -203,7 +203,7 @@ export default function TeamIdentityCard({
         rotateX: prefersReduced ? 0 : tilt.rotateX,
         rotateY: prefersReduced ? 0 : tilt.rotateY,
       }}
-      className="relative overflow-hidden rounded-2xl border border-white/15 bg-[#0B0E16] shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
+      className="relative overflow-hidden rounded-2xl border border-slate-900/[0.1] bg-white shadow-[0_18px_46px_rgba(15,23,42,0.1)] dark:border-white/15 dark:bg-[#0B0E16] dark:shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
     >
       {/* Top gradient bar */}
       <div
@@ -215,24 +215,23 @@ export default function TeamIdentityCard({
 
       {/* Ambient glow */}
       <div
-        className="pointer-events-none absolute -right-12 -top-12 h-64 w-64 rounded-full opacity-20 blur-3xl"
+        className="pointer-events-none absolute -right-12 -top-12 h-64 w-64 rounded-full opacity-15 blur-3xl dark:opacity-20"
         style={{ backgroundColor: identity.primaryColor }}
       />
 
       <div className={`relative z-10 ${compact ? 'p-5 sm:p-6' : 'p-5 sm:p-8'}`}>
         {/* Top Metadata Row */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-4">
-          <div className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 sm:text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-900/[0.08] pb-4 dark:border-white/[0.08]">
+          <div className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 sm:text-xs">
             <Shield className="h-3.5 w-3.5" style={{ color: identity.primaryColor }} />
             <span>DEXUS 2K26 · TEAM IDENTITY CARD</span>
           </div>
 
           <span
-            className="rounded-full border px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider"
+            className="rounded-full border border-slate-300 bg-slate-100 px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-slate-800 dark:border-transparent dark:bg-transparent"
             style={{
               borderColor: `${identity.primaryColor}66`,
               backgroundColor: identity.surfaceTint,
-              color: identity.secondaryColor,
             }}
           >
             TEAM NAME
@@ -242,27 +241,24 @@ export default function TeamIdentityCard({
         {/* Center Identity Content */}
         <div className="mt-6 flex flex-col items-center gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0 text-center sm:text-left">
-            <div className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-slate-400">
+            <div className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
               TEAM NAME
             </div>
             <h2
-              className="mt-1 break-words font-display text-3xl font-bold tracking-tight text-white sm:text-5xl"
-              style={{ textShadow: `0 0 32px ${identity.primaryColor}45` }}
+              className="mt-1 break-words font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-5xl"
+              style={{ textShadow: `0 0 32px ${identity.primaryColor}35` }}
             >
               {identity.name}
             </h2>
-            <p
-              className="mt-1.5 font-serif text-base italic sm:text-lg"
-              style={{ color: identity.secondaryColor }}
-            >
+            <p className="mt-1.5 font-serif text-base italic text-slate-700 dark:text-slate-200 sm:text-lg">
               {identity.tagline}
             </p>
 
             <div className="mt-5 space-y-1">
-              <p className="font-display text-sm font-bold uppercase tracking-wide text-white sm:text-base">
+              <p className="font-display text-sm font-bold uppercase tracking-wide text-slate-900 dark:text-white sm:text-base">
                 {allocation.collegeName}
               </p>
-              <p className="font-mono text-xs uppercase tracking-wider text-cyan-200">
+              <p className="font-mono text-xs uppercase tracking-wider text-cyan-700 dark:text-cyan-200">
                 {allocation.departmentName}
               </p>
             </div>
@@ -277,8 +273,8 @@ export default function TeamIdentityCard({
         </div>
 
         {/* Bottom Motto & Actions */}
-        <div className="mt-6 flex flex-col gap-3 border-t border-white/[0.08] pt-5 sm:flex-row sm:items-center sm:justify-between">
-          <span className="text-center font-mono text-[10px] uppercase tracking-[0.22em] text-slate-400 sm:text-left">
+        <div className="mt-6 flex flex-col gap-3 border-t border-slate-900/[0.08] pt-5 dark:border-white/[0.08] sm:flex-row sm:items-center sm:justify-between">
+          <span className="text-center font-mono text-[10px] uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400 sm:text-left">
             YOUR IDENTITY. YOUR TEAM. YOUR DEXUS.
           </span>
 
@@ -287,9 +283,9 @@ export default function TeamIdentityCard({
               <button
                 type="button"
                 onClick={onReplayReveal}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-white/30 hover:text-white"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-slate-300 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-slate-800 transition hover:border-slate-400 hover:bg-slate-100 dark:border-white/15 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:border-white/30 dark:hover:text-white"
               >
-                <Sparkles className="h-3.5 w-3.5 text-cyan-300" />
+                <Sparkles className="h-3.5 w-3.5 text-cyan-700 dark:text-cyan-300" />
                 View My Identity
               </button>
             )}
@@ -298,7 +294,7 @@ export default function TeamIdentityCard({
               type="button"
               disabled={busy}
               onClick={handleDownloadPng}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-white/30 hover:text-white disabled:opacity-50"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-slate-300 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-slate-800 transition hover:border-slate-400 hover:bg-slate-100 disabled:opacity-50 dark:border-white/15 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:border-white/30 dark:hover:text-white"
             >
               <Download className="h-3.5 w-3.5" />
               PNG
@@ -308,7 +304,7 @@ export default function TeamIdentityCard({
               type="button"
               disabled={busy}
               onClick={handleShare}
-              className="dexus-shimmer-btn inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-xs font-bold text-[#06070B] transition hover:bg-cyan-50 disabled:opacity-50"
+              className="dexus-shimmer-btn inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#0B1220] px-4 py-1.5 text-xs font-bold text-white transition hover:bg-slate-800 disabled:opacity-50 dark:bg-white dark:text-[#06070B] dark:hover:bg-cyan-50"
             >
               {sharedOk ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Share2 className="h-3.5 w-3.5" />}
               {sharedOk ? 'Shared' : 'Share'}

@@ -41,6 +41,7 @@ export function buildReportRows(registrations, reportType = 'overall') {
       'Team Name',
       'Participant Name',
       'Phone',
+      'Payment Mode',
       'Payment Status',
       'Registration Status',
     ];
@@ -49,6 +50,8 @@ export function buildReportRows(registrations, reportType = 'overall') {
       const members = Array.isArray(r.members) && r.members.length > 0
         ? r.members
         : [{ name: r.participantName || r.userName || '', phone: r.mobile || '' }];
+      const paymentModeLabel =
+        String(r.paymentMode || '').trim().toLowerCase() === 'offline' ? 'Offline' : 'Online';
       members.forEach((m) => {
         rows.push([
           r.registrationId,
@@ -60,6 +63,7 @@ export function buildReportRows(registrations, reportType = 'overall') {
           r.teamName || '',
           m.name || '',
           m.phone || '',
+          paymentModeLabel,
           r.paymentStatus || 'pending',
           r.registrationStatus || 'pending',
         ]);
@@ -81,6 +85,7 @@ export function buildReportRows(registrations, reportType = 'overall') {
     'Members',
     'Participant Count',
     'Total Amount (INR)',
+    'Payment Mode',
     'Transaction ID',
     'Payment Status',
     'Registration Status',
@@ -109,6 +114,7 @@ export function buildReportRows(registrations, reportType = 'overall') {
       membersText,
       r.participantCount || (Array.isArray(r.members) ? r.members.length : 1),
       r.totalAmount ?? r.registrationFee ?? 0,
+      String(r.paymentMode || '').trim().toLowerCase() === 'offline' ? 'Offline' : 'Online',
       r.transactionId || '',
       r.paymentStatus || 'pending',
       r.registrationStatus || 'pending',

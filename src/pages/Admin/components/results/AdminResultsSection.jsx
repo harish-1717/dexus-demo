@@ -65,21 +65,21 @@ export default function AdminResultsSection({
             <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-orange-300">
               DEXUS 2K26 · Championship Results Engine
             </span>
-            <h2 className="mt-1 font-display text-xl font-black text-white sm:text-2xl">
+            <h2 className="mt-1 font-display text-xl font-black text-slate-900 dark:text-white sm:text-2xl">
               Results &amp; Overall Championship Rankings
             </h2>
-            <p className="mt-1 text-xs text-slate-300">
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
               Read-only view of imported event summaries, individual judge scores, and accumulated championship award points.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] text-slate-300">
-              Summaries: <strong className="text-white">{summaries.length}</strong> · Results:{' '}
-              <strong className="text-white">{results.length}</strong>
+            <span className="rounded-lg border border-slate-300/80 dark:border-white/10 bg-slate-100/80 dark:bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] text-slate-600 dark:text-slate-300">
+              Summaries: <strong className="text-slate-900 dark:text-white">{summaries.length}</strong> · Results:{' '}
+              <strong className="text-slate-900 dark:text-white">{results.length}</strong>
             </span>
             {resultsFetchedAt && (
-              <span className="font-mono text-[11px] text-slate-400">
+              <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
                 Synced {new Date(resultsFetchedAt).toLocaleTimeString('en-IN', { timeStyle: 'short' })}
               </span>
             )}
@@ -96,7 +96,7 @@ export default function AdminResultsSection({
         </div>
 
         {/* 4 Sub-Section Tabs */}
-        <div className="mt-5 flex flex-wrap gap-2 border-t border-white/10 pt-4" role="tablist">
+        <div className="mt-5 flex flex-wrap gap-2 border-t border-slate-300/80 dark:border-white/10 pt-4" role="tablist">
           {SUBTABS.map((tab) => {
             const Icon = tab.icon;
             const active = subTab === tab.id;
@@ -109,11 +109,11 @@ export default function AdminResultsSection({
                 onClick={() => setSubTab(tab.id)}
                 className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-bold transition sm:text-sm ${
                   active
-                    ? 'border-orange-400/60 bg-gradient-to-r from-orange-500/25 to-amber-500/20 text-white'
-                    : 'border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/25 hover:text-white'
+                    ? 'border-orange-400/60 bg-gradient-to-r from-orange-500/25 to-amber-500/20 text-slate-900 dark:text-white'
+                    : 'border-slate-300/80 dark:border-white/10 bg-slate-100/80 dark:bg-white/[0.03] text-slate-600 dark:text-slate-300 hover:border-white/25 hover:text-slate-950 dark:hover:text-white'
                 }`}
               >
-                <Icon className={`h-4 w-4 ${active ? 'text-orange-300' : 'text-slate-400'}`} />
+                <Icon className={`h-4 w-4 ${active ? 'text-orange-300' : 'text-slate-500 dark:text-slate-400'}`} />
                 <span>{tab.label}</span>
               </button>
             );
@@ -123,7 +123,7 @@ export default function AdminResultsSection({
 
       {/* Error State */}
       {resultsError && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-400/40 bg-rose-500/10 p-4 text-xs text-rose-200">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-400/40 bg-rose-500/10 p-4 text-xs text-rose-700 dark:text-rose-200">
           <div className="flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{resultsError}</span>
@@ -140,15 +140,15 @@ export default function AdminResultsSection({
 
       {/* Scenario E: Unmatched Registration Warning (never discards imported results) */}
       {!resultsLoading && model.unmatchedResultTeams.length > 0 && (
-        <div className="flex items-start gap-3 rounded-2xl border border-amber-400/35 bg-amber-500/10 p-4 text-xs text-amber-100">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+        <div className="flex items-start gap-3 rounded-2xl border border-amber-400/35 bg-amber-500/10 p-4 text-xs text-amber-800 dark:text-amber-100">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-800 dark:text-amber-300" />
           <div>
-            <p className="font-bold text-amber-200">
+            <p className="font-bold text-amber-800 dark:text-amber-200">
               {model.hasAnyRegistrations
                 ? `${model.unmatchedResultTeams.length} result team(s) did not match an active registration record.`
                 : 'Registration database is empty — displaying imported results from stored team records.'}
             </p>
-            <p className="mt-0.5 text-amber-100/80">
+            <p className="mt-0.5 text-amber-800 dark:text-amber-100/80">
               All imported results are preserved and included in rankings:{' '}
               <span className="font-mono">
                 {model.unmatchedResultTeams.slice(0, 6).map((t) => t.teamName).join(', ')}
@@ -164,10 +164,10 @@ export default function AdminResultsSection({
         <div className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3, 4, 5, 6].map((n) => (
-              <div key={n} className="h-28 animate-pulse rounded-2xl bg-white/10" />
+              <div key={n} className="h-28 animate-pulse rounded-2xl bg-slate-200/75 dark:bg-white/10" />
             ))}
           </div>
-          <div className="h-64 animate-pulse rounded-3xl bg-white/5" />
+          <div className="h-64 animate-pulse rounded-3xl bg-slate-100/80 dark:bg-white/5" />
         </div>
       ) : (
         <>

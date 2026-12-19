@@ -33,7 +33,7 @@ export default function EventModal({ event, isSelected, onClose, onRegister }) {
           exit="exit"
           onClick={onClose}
           data-lenis-prevent
-          className="fixed inset-0 z-[100] flex items-end justify-center bg-black/80 p-0 backdrop-blur-md sm:items-center sm:p-5"
+          className="fixed inset-0 z-[100] flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-md dark:bg-black/80 sm:items-center sm:p-5"
           role="dialog"
           aria-modal="true"
           aria-labelledby="event-modal-title"
@@ -48,7 +48,7 @@ export default function EventModal({ event, isSelected, onClose, onRegister }) {
             className="dexus-glass relative flex h-[100dvh] w-full flex-col overflow-hidden rounded-none sm:h-auto sm:max-h-[88dvh] sm:max-w-3xl sm:rounded-2xl lg:max-w-4xl"
           >
             {/* Sticky Header */}
-            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/[0.1] bg-[#070B14]/95 px-4 py-3.5 sm:px-6">
+            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-900/[0.08] bg-white/95 px-4 py-3.5 dark:border-white/[0.1] dark:bg-[#070B14]/95 sm:px-6">
               <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <span
                   className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold"
@@ -66,7 +66,7 @@ export default function EventModal({ event, isSelected, onClose, onRegister }) {
                   <span className="truncate">{event.participationType || event.modeBadge}</span>
                 </span>
                 {event.duration && (
-                  <span className="hidden rounded-full border border-white/15 bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] font-semibold text-cyan-200 sm:inline-flex">
+                  <span className="hidden rounded-full border border-slate-300 bg-slate-100 px-2.5 py-1 font-mono text-[11px] font-semibold text-cyan-800 dark:border-white/15 dark:bg-white/[0.04] dark:text-cyan-200 sm:inline-flex">
                     {event.duration}
                   </span>
                 )}
@@ -76,7 +76,7 @@ export default function EventModal({ event, isSelected, onClose, onRegister }) {
                 type="button"
                 onClick={onClose}
                 aria-label="Close event details"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-slate-200 transition hover:border-white/40 hover:text-white"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-300 bg-slate-100 text-slate-700 transition hover:border-slate-400 hover:text-slate-950 dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:border-white/40 dark:hover:text-white"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -90,7 +90,7 @@ export default function EventModal({ event, isSelected, onClose, onRegister }) {
             >
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
                 {/* Event Artwork */}
-                <div className="flex items-center justify-center rounded-xl border border-white/[0.08] bg-[#050812] p-5 lg:col-span-4 lg:self-start">
+                <div className="flex items-center justify-center rounded-xl border border-slate-900/10 bg-[#050812] p-5 shadow-md dark:border-white/[0.08] dark:shadow-none lg:col-span-4 lg:self-start">
                   <img
                     src={event.image}
                     onError={(e) => {
@@ -109,13 +109,13 @@ export default function EventModal({ event, isSelected, onClose, onRegister }) {
             </div>
 
             {/* Sticky Action Footer */}
-            <div className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-white/10 bg-[#070B14]/95 px-4 py-3.5 sm:px-6">
+            <div className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-slate-900/[0.08] bg-white/95 px-4 py-3.5 dark:border-white/10 dark:bg-[#070B14]/95 sm:px-6">
               {onRegister ? (
                 <>
                   <button
                     type="button"
                     onClick={onClose}
-                    className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-white/15 bg-white/[0.04] px-5 py-2.5 text-xs font-semibold text-slate-200 transition hover:border-white/35 hover:text-white sm:text-sm"
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-slate-300 bg-white px-5 py-2.5 text-xs font-semibold text-slate-700 transition hover:border-slate-400 hover:text-slate-950 dark:border-white/15 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:border-white/35 dark:hover:text-white sm:text-sm"
                   >
                     Close
                   </button>

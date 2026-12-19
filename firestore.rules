@@ -272,9 +272,18 @@ service cloud.firestore {
         && request.resource.data.totalAmount >= 0
         && request.resource.data.registrationFee == request.resource.data.totalAmount
         && isValidEventAndAmount(request.resource.data)
-        && request.resource.data.transactionId is string
-        && request.resource.data.transactionId.size() >= 6
-        && request.resource.data.transactionId.size() <= 40
+        && request.resource.data.paymentMode in ['online', 'offline']
+        && (
+          (request.resource.data.paymentMode == 'online'
+            && request.resource.data.transactionId is string
+            && request.resource.data.transactionId.size() >= 6
+            && request.resource.data.transactionId.size() <= 40)
+          || (request.resource.data.paymentMode == 'offline'
+            && (request.resource.data.transactionId == null
+              || (request.resource.data.transactionId is string
+                && request.resource.data.transactionId.size() >= 1
+                && request.resource.data.transactionId.size() <= 40)))
+        )
         && request.resource.data.paymentStatus == 'pending'
         && request.resource.data.registrationStatus == 'pending'
         && request.resource.data.verifiedBy == null

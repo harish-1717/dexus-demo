@@ -4,6 +4,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, LayoutDashboard, ArrowRight, LogOut } from 'lucide-react';
 import { DEPARTMENT_INFO, SYMPOSIUM_INFO } from '../../data/symposiumData';
 import { useAuth } from '../../hooks/useAuth';
+import { useTheme } from '../../hooks/useTheme';
+import ThemeToggle from '../ThemeToggle/ThemeToggle';
 import { EASE_CINEMATIC } from '../../animations/variants';
 
 const NAV_ITEMS = [
@@ -17,6 +19,7 @@ export default function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const { isDark } = useTheme();
   const [activeId, setActiveId] = useState('hero');
   const [hoveredId, setHoveredId] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -79,8 +82,8 @@ export default function Navbar() {
       transition={{ duration: 0.55, ease: EASE_CINEMATIC }}
       className={`no-print fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
         scrolled
-          ? 'border-b border-white/[0.08] bg-[#06070B]/85 backdrop-blur-xl'
-          : 'bg-gradient-to-b from-[#06070B]/85 via-[#06070B]/40 to-transparent'
+          ? 'border-b border-slate-900/[0.08] bg-white/85 backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#06070B]/85'
+          : 'bg-gradient-to-b from-[#F3F5F9]/90 via-[#F3F5F9]/55 to-transparent dark:from-[#06070B]/85 dark:via-[#06070B]/40 dark:to-transparent'
       }`}
     >
       <nav
@@ -94,18 +97,20 @@ export default function Navbar() {
           className="group flex min-w-0 items-center gap-2.5 sm:gap-3"
         >
           <img
-            src={DEPARTMENT_INFO.dexusLogoUrl}
+            src={isDark ? DEPARTMENT_INFO.dexusLogoUrl : DEPARTMENT_INFO.dexusLogoLightUrl}
             onError={(e) => {
-              e.currentTarget.src = DEPARTMENT_INFO.dexusLogoFallbackUrl;
+              e.currentTarget.src = isDark
+                ? DEPARTMENT_INFO.dexusLogoFallbackUrl
+                : DEPARTMENT_INFO.dexusLogoLightFallbackUrl;
             }}
             alt="DEXUS 2K26"
             className="h-7 w-auto shrink-0 transition-transform duration-300 group-hover:scale-105 sm:h-9"
           />
           <div className="min-w-0 leading-tight">
-            <div className="truncate font-display text-sm font-bold tracking-normal text-white sm:text-base sm:tracking-tight">
+            <div className="truncate font-display text-sm font-bold tracking-normal text-slate-900 dark:text-white sm:text-base sm:tracking-tight">
               {SYMPOSIUM_INFO.title}
             </div>
-            <div className="hidden truncate font-mono text-[10px] uppercase tracking-[0.12em] text-slate-400 sm:block">
+            <div className="hidden truncate font-mono text-[10px] uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400 sm:block">
               Data Science · ANJAC
             </div>
           </div>
@@ -124,7 +129,9 @@ export default function Navbar() {
                 onMouseEnter={() => setHoveredId(item.id)}
                 onMouseLeave={() => setHoveredId(null)}
                 className={`relative px-3.5 py-2 text-sm font-medium transition-colors ${
-                  isActive ? 'text-white' : 'text-slate-400 hover:text-white'
+                  isActive
+                    ? 'text-slate-950 dark:text-white'
+                    : 'text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white'
                 }`}
               >
                 {item.label}
@@ -132,7 +139,7 @@ export default function Navbar() {
                   <motion.span
                     layoutId="dexus-nav-underline"
                     transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="absolute inset-x-3.5 bottom-0.5 h-[1.5px] bg-cyan-300"
+                    className="absolute inset-x-3.5 bottom-0.5 h-[1.5px] bg-cyan-600 dark:bg-cyan-300"
                   />
                 )}
               </button>
@@ -141,15 +148,16 @@ export default function Navbar() {
         </div>
 
         {/* Desktop Right Actions */}
-        <div className="hidden items-center gap-4 lg:flex">
+        <div className="hidden items-center gap-3.5 lg:flex">
+          <ThemeToggle />
           {user ? (
             <div className="flex items-center gap-3">
               <Link
                 to="/dashboard"
                 className={`inline-flex items-center gap-1.5 text-xs font-semibold transition sm:text-sm ${
                   location.pathname === '/dashboard'
-                    ? 'text-cyan-300'
-                    : 'text-emerald-300 hover:text-emerald-200'
+                    ? 'text-cyan-700 dark:text-cyan-300'
+                    : 'text-emerald-700 hover:text-emerald-600 dark:text-emerald-300 dark:hover:text-emerald-200'
                 }`}
               >
                 <LayoutDashboard className="h-4 w-4" />
@@ -160,7 +168,7 @@ export default function Navbar() {
                 onClick={logout}
                 aria-label="Sign out"
                 title="Sign out"
-                className="border-l border-white/10 pl-3 text-slate-400 transition hover:text-rose-300"
+                className="border-l border-slate-300 pl-3 text-slate-500 transition hover:text-rose-600 dark:border-white/10 dark:text-slate-400 dark:hover:text-rose-300"
               >
                 <LogOut className="h-4 w-4" />
               </button>
@@ -168,7 +176,7 @@ export default function Navbar() {
           ) : (
             <Link
               to="/register"
-              className="dexus-shimmer-btn inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-white px-5 py-2 text-xs font-bold text-[#06070B] transition hover:bg-cyan-50 sm:text-sm"
+              className="dexus-shimmer-btn inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#0B1220] px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-slate-800 dark:bg-white dark:text-[#06070B] dark:shadow-none dark:hover:bg-cyan-50 sm:text-sm"
             >
               <span>Register</span>
               <ArrowRight className="h-3.5 w-3.5 shrink-0" />
@@ -176,16 +184,19 @@ export default function Navbar() {
           )}
         </div>
 
-        {/* Mobile Toggle */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          aria-expanded={mobileOpen}
-          aria-label="Toggle Menu"
-          className="relative z-50 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-[#0B0E16] text-white transition hover:border-white/30 lg:hidden"
-        >
-          {mobileOpen ? <X className="h-5 w-5 text-cyan-300" /> : <Menu className="h-5 w-5" />}
-        </button>
+        {/* Mobile Actions: Theme Toggle + Menu Toggle */}
+        <div className="flex items-center gap-2 lg:hidden">
+          <ThemeToggle variant="compact" />
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
+            aria-label="Toggle Menu"
+            className="relative z-50 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-300/80 bg-white/90 text-slate-900 shadow-sm transition hover:border-slate-400 dark:border-white/15 dark:bg-[#0B0E16] dark:text-white dark:shadow-none dark:hover:border-white/30"
+          >
+            {mobileOpen ? <X className="h-5 w-5 text-cyan-600 dark:text-cyan-300" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </nav>
 
       {/* Mobile Drawer */}
@@ -196,10 +207,10 @@ export default function Navbar() {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.25, ease: EASE_CINEMATIC }}
-            className="overflow-hidden border-t border-white/[0.08] bg-[#06070B]/95 backdrop-blur-2xl lg:hidden"
+            className="overflow-hidden border-t border-slate-900/[0.08] bg-white/95 backdrop-blur-2xl dark:border-white/[0.08] dark:bg-[#06070B]/95 lg:hidden"
           >
             <div className="dexus-container flex flex-col py-5">
-              <div className="divide-y divide-white/[0.06]">
+              <div className="divide-y divide-slate-900/[0.06] dark:divide-white/[0.06]">
                 {NAV_ITEMS.map((item, idx) => {
                   const isActive = isHome && activeId === item.id;
                   return (
@@ -208,26 +219,28 @@ export default function Navbar() {
                       type="button"
                       onClick={() => handleNavClick(item)}
                       className={`flex min-h-[46px] w-full items-center justify-between py-3.5 text-left transition ${
-                        isActive ? 'text-cyan-300' : 'text-slate-200 hover:text-white'
+                        isActive
+                          ? 'text-cyan-700 dark:text-cyan-300'
+                          : 'text-slate-700 hover:text-slate-950 dark:text-slate-200 dark:hover:text-white'
                       }`}
                     >
                       <span className="flex items-center gap-3 font-display text-base font-semibold">
-                        <span className="font-mono text-xs text-slate-500">0{idx + 1}</span>
+                        <span className="font-mono text-xs text-slate-400 dark:text-slate-500">0{idx + 1}</span>
                         {item.label}
                       </span>
-                      {isActive && <span className="h-1.5 w-1.5 rounded-full bg-cyan-300" />}
+                      {isActive && <span className="h-1.5 w-1.5 rounded-full bg-cyan-600 dark:bg-cyan-300" />}
                     </button>
                   );
                 })}
               </div>
 
-              <div className="mt-5 flex flex-col gap-2.5 border-t border-white/[0.08] pt-5">
+              <div className="mt-5 flex flex-col gap-2.5 border-t border-slate-900/[0.08] pt-5 dark:border-white/[0.08]">
                 {user ? (
                   <>
                     <Link
                       to="/dashboard"
                       onClick={() => setMobileOpen(false)}
-                      className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-emerald-400/35 bg-emerald-500/10 px-4 py-3 text-xs font-semibold text-emerald-200"
+                      className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-emerald-600/30 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800 dark:border-emerald-400/35 dark:bg-emerald-500/10 dark:text-emerald-200"
                     >
                       <LayoutDashboard className="h-4 w-4 shrink-0" />
                       <span>My Pass</span>
@@ -236,7 +249,7 @@ export default function Navbar() {
                     <Link
                       to="/register"
                       onClick={() => setMobileOpen(false)}
-                      className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-white px-5 py-3.5 text-xs font-bold text-[#06070B]"
+                      className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#0B1220] px-5 py-3.5 text-xs font-bold text-white dark:bg-white dark:text-[#06070B]"
                     >
                       <span>Add Events</span>
                       <ArrowRight className="h-4 w-4 shrink-0" />
@@ -248,7 +261,7 @@ export default function Navbar() {
                         logout();
                         setMobileOpen(false);
                       }}
-                      className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 break-all rounded-xl border border-rose-400/25 bg-rose-500/10 px-4 py-2.5 text-center text-xs font-semibold text-rose-200"
+                      className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 break-all rounded-xl border border-rose-600/25 bg-rose-50 px-4 py-2.5 text-center text-xs font-semibold text-rose-700 dark:border-rose-400/25 dark:bg-rose-500/10 dark:text-rose-200"
                     >
                       <LogOut className="h-4 w-4 shrink-0" />
                       <span>Sign Out ({user.email})</span>
@@ -258,7 +271,7 @@ export default function Navbar() {
                   <Link
                     to="/register"
                     onClick={() => setMobileOpen(false)}
-                    className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-white px-5 py-3.5 text-xs font-bold text-[#06070B]"
+                    className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#0B1220] px-5 py-3.5 text-xs font-bold text-white dark:bg-white dark:text-[#06070B]"
                   >
                     <span>Register</span>
                     <ArrowRight className="h-4 w-4 shrink-0" />

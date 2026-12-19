@@ -80,8 +80,20 @@ export default async function handler(req, res) {
       body.departmentSelection && typeof body.departmentSelection === 'object'
         ? body.departmentSelection
         : null;
-    const transactionId =
+    const rawPaymentMode = body.paymentMode;
+    const paymentMode =
+      rawPaymentMode === undefined || rawPaymentMode === null || rawPaymentMode === ''
+        ? 'online'
+        : typeof rawPaymentMode === 'string'
+        ? rawPaymentMode.trim().toLowerCase()
+        : '';
+    if (paymentMode !== 'online' && paymentMode !== 'offline') {
+      throw createHttpError(400, 'Payment mode must be either online or offline.');
+    }
+    const rawTransactionId =
       typeof body.transactionId === 'string' ? body.transactionId.trim() : '';
+    const resolvedTransactionId =
+      paymentMode === 'offline' ? (rawTransactionId || null) : rawTransactionId;
     const rawEntries = Array.isArray(body.eventEntries) ? body.eventEntries : [];
 
     if (collegeName.length < 3 || collegeName.length > 160) {
@@ -90,11 +102,14 @@ export default async function handler(req, res) {
     if (departmentName.length < 2 || departmentName.length > 120) {
       throw createHttpError(400, 'Department or programme name is required.');
     }
-    if (!TRANSACTION_RE.test(transactionId)) {
+    if (paymentMode === 'online' && !TRANSACTION_RE.test(rawTransactionId)) {
       throw createHttpError(
         400,
         'Enter a valid UPI / Bank transaction reference ID (6–40 alphanumeric characters).'
       );
+    }
+    if (paymentMode === 'offline' && rawTransactionId.length > 40) {
+      throw createHttpError(400, 'Reference ID must be 40 characters or fewer.');
     }
     if (rawEntries.length === 0 || rawEntries.length > 20) {
       throw createHttpError(400, 'Select at least one event to register.');
@@ -549,7 +564,8 @@ export default async function handler(req, res) {
           registrationFee: eventTotal,
           totalAmount: eventTotal,
           batchTotalAmount: grandTotal,
-          transactionId,
+          paymentMode,
+          transactionId: resolvedTransactionId,
           paymentStatus: 'pending',
           registrationStatus: 'pending',
           adminRemarks: '',

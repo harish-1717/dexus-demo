@@ -18,6 +18,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import ThemeToggle from '../../components/ThemeToggle/ThemeToggle';
 import { app as firebaseApp } from '../../firebase/firebase';
 import { getFriendlyAuthError } from '../../firebase/auth';
 import {
@@ -220,7 +221,7 @@ export default function Admin() {
   if (authLoading) {
     return (
       <div className="relative z-10 flex min-h-[70vh] items-center justify-center pt-28">
-        <Loader2 className="h-9 w-9 animate-spin text-[#04D2FD]" />
+        <Loader2 className="h-9 w-9 animate-spin text-cyan-700 dark:text-[#04D2FD]" />
       </div>
     );
   }
@@ -241,18 +242,18 @@ export default function Admin() {
           >
             <ShieldCheck className="h-7 w-7" />
           </motion.div>
-          <h1 className="mt-4 text-center font-display text-2xl font-black text-white">
+          <h1 className="mt-4 text-center font-display text-2xl font-black text-slate-900 dark:text-white">
             Admin Login
           </h1>
-          <p className="mt-1 text-center text-xs text-slate-300">
+          <p className="mt-1 text-center text-xs text-slate-600 dark:text-slate-300">
             DEXUS 2K26 Organizing Committee Control Center
           </p>
 
           <div className="mt-6 space-y-4">
             {user && !isFirebaseAdmin && (
-              <div className="rounded-xl border border-amber-400/35 bg-amber-500/10 p-3.5 text-xs text-amber-200">
+              <div className="rounded-xl border border-amber-400/35 bg-amber-500/10 p-3.5 text-xs text-amber-800 dark:text-amber-200">
                 <p className="font-semibold">Not Authorized</p>
-                <p className="mt-1 text-amber-200/80">
+                <p className="mt-1 text-amber-800 dark:text-amber-200/80">
                   Signed in as <span className="font-mono">{user.email}</span>, which does not have admin privileges.
                 </p>
               </div>
@@ -264,7 +265,7 @@ export default function Admin() {
               whileTap={{ scale: 0.98 }}
               onClick={handleGoogleLogin}
               disabled={loginBusy}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#04D2FD] via-[#7C3AED] to-[#D946EF] py-3 text-sm font-bold text-white shadow-glow-cyan transition hover:brightness-110 disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#04D2FD] via-[#7C3AED] to-[#D946EF] py-3 text-sm font-bold text-slate-900 dark:text-white shadow-glow-cyan transition hover:brightness-110 disabled:opacity-60"
             >
               {loginBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" />}
               {user && !isFirebaseAdmin ? 'Switch Google Admin Account' : 'Sign in with Google'}
@@ -274,7 +275,7 @@ export default function Admin() {
               <button
                 type="button"
                 onClick={handleAdminLogout}
-                className="w-full rounded-xl border border-white/15 bg-white/5 py-2.5 text-xs font-semibold text-slate-300 transition hover:bg-white/10"
+                className="w-full rounded-xl border border-slate-300/80 dark:border-white/15 bg-slate-100/80 dark:bg-white/5 py-2.5 text-xs font-semibold text-slate-600 dark:text-slate-300 transition hover:bg-slate-200/80 dark:hover:bg-white/10"
               >
                 Sign Out
               </button>
@@ -285,7 +286,7 @@ export default function Admin() {
             <motion.div
               initial={{ opacity: 0, x: -6 }}
               animate={{ opacity: 1, x: 0 }}
-              className="mt-4 flex items-center gap-2 rounded-xl border border-rose-400/40 bg-rose-500/10 p-3 text-xs text-rose-200"
+              className="mt-4 flex items-center gap-2 rounded-xl border border-rose-400/40 bg-rose-500/10 p-3 text-xs text-rose-700 dark:text-rose-200"
             >
               <AlertCircle className="h-4 w-4 shrink-0" />
               <span>{loginError}</span>
@@ -304,7 +305,7 @@ export default function Admin() {
           <button
             type="button"
             onClick={() => setSidebarOpen((s) => !s)}
-            className="rounded-xl border border-white/15 bg-white/5 p-2.5 text-white md:hidden"
+            className="rounded-xl border border-slate-300/80 dark:border-white/15 bg-slate-100/80 dark:bg-white/5 p-2.5 text-slate-900 dark:text-white md:hidden"
             aria-label="Toggle Admin Menu"
           >
             {sidebarOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -313,18 +314,19 @@ export default function Admin() {
             <span className="font-mono text-[11px] uppercase tracking-widest text-[#D946EF]">
               DEXUS 2K26 · Admin Control Center
             </span>
-            <h1 className="font-display text-2xl font-black text-white sm:text-3xl">
+            <h1 className="font-display text-2xl font-black text-slate-900 dark:text-white sm:text-3xl">
               {TABS.find((t) => t.id === activeTab)?.label}
             </h1>
           </div>
         </div>
 
         <div className="flex items-center gap-2.5">
+          <ThemeToggle />
           <button
             type="button"
             onClick={loadAllAdminData}
             disabled={dataLoading}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-400/35 bg-cyan-400/10 px-4 py-2 text-xs font-bold text-[#40F0FF] transition hover:bg-cyan-400/20"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-400/35 bg-cyan-400/10 px-4 py-2 text-xs font-bold text-cyan-700 dark:text-[#40F0FF] transition hover:bg-cyan-400/20"
           >
             <RefreshCw className={`h-4 w-4 ${dataLoading ? 'animate-spin' : ''}`} />
             Refresh
@@ -332,7 +334,7 @@ export default function Admin() {
           <button
             type="button"
             onClick={handleAdminLogout}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-200 hover:border-rose-400/40"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300/80 dark:border-white/15 bg-slate-100/80 dark:bg-white/5 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-rose-400/40"
           >
             <LogOut className="h-4 w-4" />
             Sign Out
@@ -345,7 +347,7 @@ export default function Admin() {
         aria-label="Admin Navigation"
         className={`${
           sidebarOpen ? 'flex' : 'hidden'
-        } mb-6 flex-col gap-1.5 border-b border-white/10 pb-3 md:flex md:flex-row md:flex-wrap md:items-center md:gap-2`}
+        } mb-6 flex-col gap-1.5 border-b border-slate-300/80 dark:border-white/10 pb-3 md:flex md:flex-row md:flex-wrap md:items-center md:gap-2`}
       >
         {TABS.map((tab) => {
           const Icon = tab.icon;
@@ -359,7 +361,7 @@ export default function Admin() {
                 setSidebarOpen(false);
               }}
               className={`relative flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition sm:text-sm ${
-                active ? 'text-white' : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                active ? 'text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-300 hover:bg-white/5 hover:text-slate-950 dark:hover:text-white'
               }`}
             >
               {active && (
@@ -369,7 +371,7 @@ export default function Admin() {
                   className="absolute inset-0 rounded-xl border border-[#04D2FD]/45 bg-gradient-to-r from-[#04D2FD]/20 to-[#D946EF]/20"
                 />
               )}
-              <Icon className={`relative z-10 h-4 w-4 ${active ? 'text-[#40F0FF]' : 'text-slate-400'}`} />
+              <Icon className={`relative z-10 h-4 w-4 ${active ? 'text-cyan-700 dark:text-[#40F0FF]' : 'text-slate-500 dark:text-slate-400'}`} />
               <span className="relative z-10">{tab.label}</span>
             </button>
           );
@@ -377,7 +379,7 @@ export default function Admin() {
       </nav>
 
       {dataError && (
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-400/40 bg-rose-500/10 p-4 text-xs text-rose-200">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-400/40 bg-rose-500/10 p-4 text-xs text-rose-700 dark:text-rose-200">
           <div className="flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{dataError}</span>
@@ -398,8 +400,8 @@ export default function Admin() {
       <div className="min-w-0 w-full">
           {dataLoading && registrations.length === 0 && events.length === 0 ? (
             <div className="space-y-4">
-              <div className="h-32 animate-pulse rounded-3xl bg-white/10" />
-              <div className="h-64 animate-pulse rounded-3xl bg-white/5" />
+              <div className="h-32 animate-pulse rounded-3xl bg-slate-200/75 dark:bg-white/10" />
+              <div className="h-64 animate-pulse rounded-3xl bg-slate-100/80 dark:bg-white/5" />
             </div>
           ) : (
             <AnimatePresence mode="wait">

@@ -1,8 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { useTheme } from '../../hooks/useTheme';
 
 export default function AnimatedBackground() {
   const prefersReduced = useReducedMotion();
+  const { isDark } = useTheme();
   const canvasRef = useRef(null);
   const glowRef = useRef(null);
   const violetShiftRef = useRef(null);
@@ -81,8 +83,18 @@ export default function AnimatedBackground() {
       vx: (Math.random() - 0.5) * 0.38,
       vy: (Math.random() - 0.5) * 0.38,
       radius: Math.random() * 1.8 + 0.9,
-      color: idx % 4 === 0 ? '245, 158, 11' : idx % 3 === 0 ? '148, 163, 184' : '34, 211, 238',
-      alpha: Math.random() * 0.35 + 0.12,
+      color: isDark
+        ? idx % 4 === 0
+          ? '245, 158, 11'
+          : idx % 3 === 0
+            ? '148, 163, 184'
+            : '34, 211, 238'
+        : idx % 4 === 0
+          ? '217, 119, 6'
+          : idx % 3 === 0
+            ? '71, 85, 105'
+            : '8, 145, 178',
+      alpha: isDark ? Math.random() * 0.35 + 0.12 : Math.random() * 0.25 + 0.09,
     }));
 
     let animId;
@@ -121,7 +133,7 @@ export default function AnimatedBackground() {
               ctx.beginPath();
               ctx.moveTo(p.x, p.y);
               ctx.lineTo(q.x, q.y);
-              ctx.strokeStyle = `rgba(4, 210, 253, ${opacity})`;
+              ctx.strokeStyle = isDark ? `rgba(4, 210, 253, ${opacity})` : `rgba(8, 145, 178, ${opacity * 0.85})`;
               ctx.lineWidth = 0.7;
               ctx.stroke();
             }
@@ -138,22 +150,23 @@ export default function AnimatedBackground() {
       cancelAnimationFrame(animId);
       window.removeEventListener('resize', handleResize);
     };
-  }, [prefersReduced]);
+  }, [prefersReduced, isDark]);
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#06070B]">
+    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#F3F5F9] dark:bg-[#06070B]">
       {/* Subtle architectural top light wash */}
       <div
         className="absolute inset-0"
         style={{
-          background:
-            'radial-gradient(ellipse 80% 50% at 50% -10%, rgba(34, 211, 238, 0.11) 0%, rgba(12, 15, 23, 0.72) 55%, #06070B 100%)',
+          background: isDark
+            ? 'radial-gradient(ellipse 80% 50% at 50% -10%, rgba(34, 211, 238, 0.11) 0%, rgba(12, 15, 23, 0.72) 55%, #06070B 100%)'
+            : 'radial-gradient(ellipse 80% 50% at 50% -10%, rgba(8, 145, 178, 0.10) 0%, rgba(232, 237, 245, 0.72) 55%, #F3F5F9 100%)',
         }}
       />
 
       {/* Precision coordinate dot + line grid */}
       <div
-        className="cyber-grid absolute inset-0 opacity-60"
+        className="cyber-grid absolute inset-0 opacity-50 dark:opacity-60"
         style={{
           maskImage: 'radial-gradient(ellipse at 50% 28%, black 20%, transparent 78%)',
           WebkitMaskImage: 'radial-gradient(ellipse at 50% 28%, black 20%, transparent 78%)',
@@ -165,15 +178,16 @@ export default function AnimatedBackground() {
         ref={violetShiftRef}
         className="absolute inset-0 opacity-0 transition-opacity duration-300"
         style={{
-          background:
-            'radial-gradient(ellipse 75% 55% at 65% 42%, rgba(129, 140, 248, 0.12) 0%, rgba(34, 211, 238, 0.05) 45%, transparent 78%)',
+          background: isDark
+            ? 'radial-gradient(ellipse 75% 55% at 65% 42%, rgba(129, 140, 248, 0.12) 0%, rgba(34, 211, 238, 0.05) 45%, transparent 78%)'
+            : 'radial-gradient(ellipse 75% 55% at 65% 42%, rgba(99, 102, 241, 0.08) 0%, rgba(8, 145, 178, 0.04) 45%, transparent 78%)',
         }}
       />
 
       {/* Restrained ambient lighting */}
-      <div className="animate-aurora-slow absolute -left-32 top-12 h-[420px] w-[420px] rounded-full bg-cyan-500/[0.06] blur-[130px]" />
-      <div className="animate-aurora-reverse absolute -right-28 top-1/3 h-[440px] w-[440px] rounded-full bg-indigo-500/[0.06] blur-[140px]" />
-      <div className="animate-aurora-slow absolute bottom-0 left-1/3 h-[340px] w-[340px] rounded-full bg-amber-500/[0.04] blur-[130px]" />
+      <div className="animate-aurora-slow absolute -left-32 top-12 h-[420px] w-[420px] rounded-full bg-cyan-500/[0.07] blur-[130px] dark:bg-cyan-500/[0.06]" />
+      <div className="animate-aurora-reverse absolute -right-28 top-1/3 h-[440px] w-[440px] rounded-full bg-indigo-500/[0.07] blur-[140px] dark:bg-indigo-500/[0.06]" />
+      <div className="animate-aurora-slow absolute bottom-0 left-1/3 h-[340px] w-[340px] rounded-full bg-amber-500/[0.05] blur-[130px] dark:bg-amber-500/[0.04]" />
 
       {/* Interactive desktop cursor spotlight */}
       {!prefersReduced && (
@@ -181,8 +195,9 @@ export default function AnimatedBackground() {
           ref={glowRef}
           className="hidden h-[480px] w-[480px] rounded-full opacity-70 transition-opacity duration-300 md:block"
           style={{
-            background:
-              'radial-gradient(circle, rgba(34,211,238,0.08) 0%, rgba(129,140,248,0.03) 38%, transparent 70%)',
+            background: isDark
+              ? 'radial-gradient(circle, rgba(34,211,238,0.08) 0%, rgba(129,140,248,0.03) 38%, transparent 70%)'
+              : 'radial-gradient(circle, rgba(8,145,178,0.08) 0%, rgba(99,102,241,0.03) 38%, transparent 70%)',
             willChange: 'transform',
           }}
         />

@@ -8,6 +8,23 @@
       content="DEXUS 2K26 — State Level Intercollegiate Technology Symposium conducted by the Department of Data Science, Ayya Nadar Janaki Ammal College, Sivakasi on 23 December 2026."
     />
     <meta name="theme-color" content="#06070B" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('dexus-theme');
+          var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+          var root = document.documentElement;
+          root.setAttribute('data-theme', theme);
+          if (theme === 'dark') {
+            root.classList.add('dark');
+          } else {
+            root.classList.remove('dark');
+          }
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#06070B' : '#F3F5F9');
+        } catch (e) {}
+      })();
+    </script>
     <title>DEXUS 2K26 | Department of Data Science — ANJAC</title>
     <link rel="icon" type="image/webp" href="/assets/dexus-logo.webp" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -17,7 +34,7 @@
       rel="stylesheet"
     />
   </head>
-  <body class="bg-[#06070B] text-slate-100 antialiased selection:bg-cyan-400/25 selection:text-white">
+  <body class="bg-[#F3F5F9] text-slate-900 antialiased selection:bg-cyan-500/20 selection:text-slate-950 dark:bg-[#06070B] dark:text-slate-100 dark:selection:bg-cyan-400/25 dark:selection:text-white">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

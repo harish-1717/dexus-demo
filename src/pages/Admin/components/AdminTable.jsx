@@ -15,7 +15,7 @@ export function AdminTableContainer({
 }) {
   const wrapperClass =
     variant === 'nested'
-      ? 'w-full max-w-full overflow-hidden rounded-2xl border border-white/10 bg-[#050b1d]/75'
+      ? 'w-full max-w-full overflow-hidden rounded-2xl border border-slate-300/80 dark:border-white/10 bg-slate-50/95 dark:bg-[#050b1d]/75'
       : 'dexus-glass w-full max-w-full overflow-hidden rounded-3xl';
 
   return (
@@ -56,8 +56,8 @@ export function AdminThead({ children, subtle = false }) {
     <thead
       className={`border-b ${
         subtle
-          ? 'border-white/[0.08] bg-[#06070B]/85 text-[10px] text-slate-400'
-          : 'border-white/10 bg-[#050b1d]/90 text-[11px] text-[#9AD8F5]'
+          ? 'border-slate-900/[0.08] dark:border-white/[0.08] bg-slate-50/95 dark:bg-[#06070B]/85 text-[10px] text-slate-500 dark:text-slate-400'
+          : 'border-slate-300/80 dark:border-white/10 bg-slate-50/95 dark:bg-[#050b1d]/90 text-[11px] text-[#9AD8F5]'
       } font-mono font-bold uppercase tracking-wider`}
     >
       {children}
@@ -127,7 +127,7 @@ export function AdminTd({
 export function AdminEmptyRow({ colSpan, message = 'No records found.' }) {
   return (
     <tr>
-      <td colSpan={colSpan} className="px-4 py-10 text-center text-xs text-slate-400 sm:text-sm">
+      <td colSpan={colSpan} className="px-4 py-10 text-center text-xs text-slate-500 dark:text-slate-400 sm:text-sm">
         {message}
       </td>
     </tr>
@@ -139,8 +139,8 @@ export function AdminCellText({
   subValue = '',
   mono = false,
   lines = 2,
-  className = 'text-slate-200',
-  subClassName = 'text-slate-400',
+  className = 'text-slate-700 dark:text-slate-200',
+  subClassName = 'text-slate-500 dark:text-slate-400',
 }) {
   const display = value !== null && value !== undefined && String(value).trim() !== '' ? String(value) : '—';
   const clampClass = lines === 1 ? 'truncate' : 'line-clamp-2 break-words leading-snug';
@@ -174,11 +174,11 @@ export function AdminActionGroup({ children }) {
 }
 
 const ACTION_VARIANTS = {
-  neutral: 'border-white/15 bg-white/[0.05] text-slate-200 hover:border-white/35 hover:bg-white/10 hover:text-white',
-  cyan: 'border-cyan-400/35 bg-cyan-400/10 text-[#40F0FF] hover:bg-cyan-400/20',
-  emerald: 'border-emerald-400/40 bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/35 hover:text-white',
-  rose: 'border-rose-400/35 bg-rose-500/15 text-rose-300 hover:bg-rose-500/25',
-  amber: 'border-amber-400/35 bg-amber-400/10 text-amber-300 hover:bg-amber-400/20',
+  neutral: 'border-slate-300/80 dark:border-white/15 bg-slate-100/80 dark:bg-white/[0.05] text-slate-700 dark:text-slate-200 hover:border-white/35 hover:bg-slate-200/80 dark:hover:bg-white/10 hover:text-slate-950 dark:hover:text-white',
+  cyan: 'border-cyan-400/35 bg-cyan-400/10 text-cyan-700 dark:text-[#40F0FF] hover:bg-cyan-400/20',
+  emerald: 'border-emerald-400/40 bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/35 hover:text-slate-950 dark:hover:text-white',
+  rose: 'border-rose-400/35 bg-rose-500/15 text-rose-700 dark:text-rose-300 hover:bg-rose-500/25',
+  amber: 'border-amber-400/35 bg-amber-400/10 text-amber-800 dark:text-amber-300 hover:bg-amber-400/20',
 };
 
 export function AdminIconButton({

@@ -35,7 +35,7 @@ export default function TeamLockVault({ teamName = '' }) {
       whileHover={{ y: -3 }}
       whileTap={{ scale: 0.99 }}
       transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-      className="relative overflow-hidden rounded-3xl border border-cyan-400/25 bg-gradient-to-br from-[#0B1534]/90 via-[#070E23]/95 to-[#140B2E]/90 p-5 shadow-[0_0_50px_rgba(4,210,253,0.14)] sm:p-8"
+      className="relative overflow-hidden rounded-3xl border border-cyan-600/25 bg-gradient-to-br from-sky-50 via-white to-indigo-50/80 p-5 shadow-[0_16px_42px_rgba(15,23,42,0.08)] dark:border-cyan-400/25 dark:from-[#0B1534]/90 dark:via-[#070E23]/95 dark:to-[#140B2E]/90 dark:shadow-[0_0_50px_rgba(4,210,253,0.14)] sm:p-8"
     >
       {/* Animated Shimmer Sweep */}
       <motion.div
@@ -88,10 +88,10 @@ export default function TeamLockVault({ teamName = '' }) {
           <motion.div
             animate={revealed ? { scale: [1, 1.08, 1] } : { y: [0, -6, 0], rotate: [0, -2, 2, 0] }}
             transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
-            className={`relative z-10 flex h-16 w-16 items-center justify-center rounded-2xl border shadow-2xl sm:h-20 sm:w-20 ${
+            className={`relative z-10 flex h-16 w-16 items-center justify-center rounded-2xl border shadow-xl dark:shadow-2xl sm:h-20 sm:w-20 ${
               revealed
-                ? 'border-emerald-400/60 bg-emerald-500/20 text-emerald-300'
-                : 'border-cyan-400/50 bg-[#050b1d]/90 text-[#40F0FF]'
+                ? 'border-emerald-600/40 bg-emerald-50 text-emerald-700 dark:border-emerald-400/60 dark:bg-emerald-500/20 dark:text-emerald-300'
+                : 'border-cyan-600/35 bg-white text-cyan-700 dark:border-cyan-400/50 dark:bg-[#050b1d]/90 dark:text-[#40F0FF]'
             }`}
           >
             {revealed ? (
@@ -108,8 +108,8 @@ export default function TeamLockVault({ teamName = '' }) {
             <span
               className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider sm:text-[11px] ${
                 revealed
-                  ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-300'
-                  : 'border-amber-400/40 bg-amber-500/15 text-amber-300'
+                  ? 'border-emerald-600/35 bg-emerald-50 text-emerald-700 dark:border-emerald-400/40 dark:bg-emerald-500/15 dark:text-emerald-300'
+                  : 'border-amber-600/35 bg-amber-50 text-amber-800 dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-300'
               }`}
             >
               <ShieldCheck className="h-3.5 w-3.5" />
@@ -119,10 +119,10 @@ export default function TeamLockVault({ teamName = '' }) {
 
           {revealed && teamName ? (
             <div>
-              <h3 className="font-display text-2xl font-black tracking-wider text-emerald-300 sm:text-3xl">
+              <h3 className="font-display text-2xl font-black tracking-wider text-emerald-700 dark:text-emerald-300 sm:text-3xl">
                 {teamName}
               </h3>
-              <p className="mt-1 text-xs text-slate-300 sm:text-sm">
+              <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 sm:text-sm">
                 Your official DEXUS 2K26 team name is now unlocked!
               </p>
             </div>
@@ -132,34 +132,34 @@ export default function TeamLockVault({ teamName = '' }) {
                 <motion.span
                   animate={{ opacity: [0.35, 0.7, 0.35] }}
                   transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-                  className="font-mono text-xl font-black tracking-[0.2em] text-white/40 select-none sm:text-3xl"
+                  className="select-none font-mono text-xl font-black tracking-[0.2em] text-slate-900/35 dark:text-white/40 sm:text-3xl"
                 >
                   DX-••••-••••
                 </motion.span>
-                <Sparkles className="h-4 w-4 animate-pulse text-[#D946EF] sm:h-5 sm:w-5" />
+                <Sparkles className="h-4 w-4 animate-pulse text-fuchsia-600 dark:text-[#D946EF] sm:h-5 sm:w-5" />
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-300 sm:text-sm">
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">
                 Your team name is locked and will automatically reveal on{' '}
-                <strong className="text-[#40F0FF]">23 December 2026 at 9:00 AM</strong>.
+                <strong className="text-cyan-700 dark:text-[#40F0FF]">23 December 2026 at 9:00 AM</strong>.
               </p>
 
               {/* Live Mini Reveal Countdown */}
               <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2 sm:gap-3 md:justify-start">
-                <span className="inline-flex items-center gap-1 font-mono text-[10px] text-slate-400 sm:text-[11px]">
-                  <Clock3 className="h-3.5 w-3.5 text-[#04D2FD]" />
+                <span className="inline-flex items-center gap-1 font-mono text-[10px] text-slate-500 dark:text-slate-400 sm:text-[11px]">
+                  <Clock3 className="h-3.5 w-3.5 text-cyan-700 dark:text-[#04D2FD]" />
                   Reveals in:
                 </span>
-                <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-white sm:gap-2 sm:text-sm">
-                  <span className="rounded-lg bg-white/10 px-2 py-1 text-[#40F0FF] sm:px-2.5">
+                <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-slate-900 dark:text-white sm:gap-2 sm:text-sm">
+                  <span className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-cyan-700 shadow-sm dark:border-transparent dark:bg-white/10 dark:text-[#40F0FF] dark:shadow-none sm:px-2.5">
                     {String(countdown.days).padStart(2, '0')}d
                   </span>
-                  <span className="rounded-lg bg-white/10 px-2 py-1 text-[#40F0FF] sm:px-2.5">
+                  <span className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-cyan-700 shadow-sm dark:border-transparent dark:bg-white/10 dark:text-[#40F0FF] dark:shadow-none sm:px-2.5">
                     {String(countdown.hours).padStart(2, '0')}h
                   </span>
-                  <span className="rounded-lg bg-white/10 px-2 py-1 text-[#40F0FF] sm:px-2.5">
+                  <span className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-cyan-700 shadow-sm dark:border-transparent dark:bg-white/10 dark:text-[#40F0FF] dark:shadow-none sm:px-2.5">
                     {String(countdown.minutes).padStart(2, '0')}m
                   </span>
-                  <span className="rounded-lg bg-white/10 px-2 py-1 text-[#D946EF] sm:px-2.5">
+                  <span className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-fuchsia-700 shadow-sm dark:border-transparent dark:bg-white/10 dark:text-[#D946EF] dark:shadow-none sm:px-2.5">
                     {String(countdown.seconds).padStart(2, '0')}s
                   </span>
                 </div>

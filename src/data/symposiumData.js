@@ -57,6 +57,8 @@ export const DEPARTMENT_INFO = {
   ugPgNote: 'Eligible UG & PG programmes within the same discipline share one combined team per college: BSc CS & MSc CS, BSc IT & MSc IT, BSc DS & MSc DS, and BCA & MCA.',
   dexusLogoUrl: '/assets/dexus-logo.webp',
   dexusLogoFallbackUrl: '/assets/dexus-logo.png',
+  dexusLogoLightUrl: '/assets/dexus-logo-light.webp',
+  dexusLogoLightFallbackUrl: '/assets/dexus-logo-light.png',
 };
 
 export const BROCHURE_IMAGES = {

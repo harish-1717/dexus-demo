@@ -34,7 +34,7 @@ export default function BrochurePreviewModal({ page, onChangePage, onClose }) {
           animate="visible"
           exit="exit"
           onClick={onClose}
-          className="fixed inset-0 z-[110] flex items-center justify-center bg-[#010309]/90 p-3 backdrop-blur-md sm:p-6"
+          className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/65 p-3 backdrop-blur-md dark:bg-[#010309]/90 sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-label="Official Brochure Preview"
@@ -49,8 +49,8 @@ export default function BrochurePreviewModal({ page, onChangePage, onClose }) {
           >
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <FileImage className="h-5 w-5 text-cyan-300" />
-                <h3 className="font-display text-base font-bold text-white sm:text-lg">
+                <FileImage className="h-5 w-5 text-cyan-700 dark:text-cyan-300" />
+                <h3 className="font-display text-base font-bold text-slate-900 dark:text-white sm:text-lg">
                   Official DEXUS 2K26 Invitation Brochure
                 </h3>
               </div>
@@ -61,8 +61,8 @@ export default function BrochurePreviewModal({ page, onChangePage, onClose }) {
                   onClick={() => onChangePage?.('frontpage')}
                   className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                     page === 'frontpage'
-                      ? 'bg-white text-[#06070B]'
-                      : 'border border-white/15 bg-white/5 text-slate-300 hover:text-white'
+                      ? 'bg-[#0B1220] text-white dark:bg-white dark:text-[#06070B]'
+                      : 'border border-slate-300 bg-white text-slate-700 hover:text-slate-950 dark:border-white/15 dark:bg-white/5 dark:text-slate-300 dark:hover:text-white'
                   }`}
                 >
                   Front Cover &amp; Committee
@@ -72,8 +72,8 @@ export default function BrochurePreviewModal({ page, onChangePage, onClose }) {
                   onClick={() => onChangePage?.('backpage')}
                   className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                     page === 'backpage'
-                      ? 'bg-cyan-300 text-[#06070B]'
-                      : 'border border-white/15 bg-white/5 text-slate-300 hover:text-white'
+                      ? 'bg-cyan-700 text-white dark:bg-cyan-300 dark:text-[#06070B]'
+                      : 'border border-slate-300 bg-white text-slate-700 hover:text-slate-950 dark:border-white/15 dark:bg-white/5 dark:text-slate-300 dark:hover:text-white'
                   }`}
                 >
                   Events &amp; General Rules
@@ -82,7 +82,7 @@ export default function BrochurePreviewModal({ page, onChangePage, onClose }) {
                   type="button"
                   onClick={onClose}
                   aria-label="Close preview"
-                  className="rounded-full border border-white/15 bg-white/5 p-2 text-slate-300 transition hover:text-white"
+                  className="rounded-full border border-slate-300 bg-white p-2 text-slate-600 transition hover:text-slate-950 dark:border-white/15 dark:bg-white/5 dark:text-slate-300 dark:hover:text-white"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -92,7 +92,7 @@ export default function BrochurePreviewModal({ page, onChangePage, onClose }) {
             <div
               data-lenis-prevent
               data-modal-scroll-region="true"
-              className="overflow-auto overscroll-contain rounded-xl border border-white/10 bg-[#06070B] p-2"
+              className="overflow-auto overscroll-contain rounded-xl border border-slate-900/10 bg-slate-100 p-2 dark:border-white/10 dark:bg-[#06070B]"
             >
               <img
                 src={src}

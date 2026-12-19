@@ -377,10 +377,10 @@ export default function SearchableSelect({
           style={{
             maxHeight: `${anchorPos.popoverMaxHeight}px`,
           }}
-          className="flex flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#090B14] shadow-[0_24px_60px_rgba(0,0,0,0.85)] backdrop-blur-xl"
+          className="flex flex-col overflow-hidden rounded-2xl border border-slate-300/90 bg-white shadow-[0_20px_50px_rgba(15,23,42,0.18)] backdrop-blur-xl dark:border-white/15 dark:bg-[#090B14] dark:shadow-[0_24px_60px_rgba(0,0,0,0.85)]"
         >
           {/* Sticky Search Filter */}
-          <div className="shrink-0 border-b border-white/[0.08] bg-[#0B0E18] p-2.5">
+          <div className="shrink-0 border-b border-slate-200 bg-slate-50 p-2.5 dark:border-white/[0.08] dark:bg-[#0B0E18]">
             <div className="relative flex items-center">
               <Search className="pointer-events-none absolute left-3 h-4 w-4 text-slate-400" />
               <input
@@ -393,7 +393,7 @@ export default function SearchableSelect({
                 }}
                 placeholder={searchPlaceholder}
                 aria-label="Filter options"
-                className="min-h-[40px] w-full rounded-xl border border-white/10 bg-[#05070D] pl-9 pr-8 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400/60 focus:outline-none"
+                className="min-h-[40px] w-full rounded-xl border border-slate-300 bg-white pl-9 pr-8 text-sm text-slate-900 placeholder:text-slate-400 focus:border-cyan-600 focus:outline-none dark:border-white/10 dark:bg-[#05070D] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-cyan-400/60"
               />
               {searchQuery && (
                 <button
@@ -403,7 +403,7 @@ export default function SearchableSelect({
                     searchInputRef.current?.focus({ preventScroll: true });
                   }}
                   aria-label="Clear filter"
-                  className="absolute right-2 rounded-md p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+                  className="absolute right-2 rounded-md p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-900 dark:hover:bg-white/10 dark:hover:text-white"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -427,18 +427,18 @@ export default function SearchableSelect({
             className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-y-contain p-1.5"
           >
             {loading ? (
-              <div className="flex items-center justify-center gap-2 py-8 text-xs text-slate-400">
-                <Loader2 className="h-4 w-4 animate-spin text-cyan-400" />
+              <div className="flex items-center justify-center gap-2 py-8 text-xs text-slate-500 dark:text-slate-400">
+                <Loader2 className="h-4 w-4 animate-spin text-cyan-600 dark:text-cyan-400" />
                 Loading college departments...
               </div>
             ) : filteredOptions.length === 0 ? (
-              <div className="px-3 py-6 text-center text-xs text-slate-400">
+              <div className="px-3 py-6 text-center text-xs text-slate-500 dark:text-slate-400">
                 {emptyMessage}
               </div>
             ) : (
               groupedSections.map((section) => (
                 <div key={section.groupName} className="mb-1.5 last:mb-0">
-                  <div className="px-3 pb-1 pt-2 font-mono text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                  <div className="px-3 pb-1 pt-2 font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
                     {section.groupName}
                   </div>
                   <div className="space-y-0.5">
@@ -450,13 +450,13 @@ export default function SearchableSelect({
                       let pillClass = '';
                       if (option.isCombinedTeam) {
                         pillLabel = 'UG + PG';
-                        pillClass = 'border-cyan-400/35 bg-cyan-400/10 text-cyan-200';
+                        pillClass = 'border-cyan-600/30 bg-cyan-50 text-cyan-800 dark:border-cyan-400/35 dark:bg-cyan-400/10 dark:text-cyan-200';
                       } else if (option.isSelfOnly) {
                         pillLabel = 'Self';
-                        pillClass = 'border-amber-400/35 bg-amber-400/10 text-amber-200';
+                        pillClass = 'border-amber-600/30 bg-amber-50 text-amber-800 dark:border-amber-400/35 dark:bg-amber-400/10 dark:text-amber-200';
                       } else if (option.isCustom) {
                         pillLabel = 'Custom';
-                        pillClass = 'border-fuchsia-400/35 bg-fuchsia-400/10 text-fuchsia-200';
+                        pillClass = 'border-fuchsia-600/30 bg-fuchsia-50 text-fuchsia-800 dark:border-fuchsia-400/35 dark:bg-fuchsia-400/10 dark:text-fuchsia-200';
                       }
 
                       return (
@@ -472,10 +472,10 @@ export default function SearchableSelect({
                           onClick={() => handleSelectOption(option)}
                           className={`flex min-h-[42px] w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm transition ${
                             isSelected
-                              ? 'bg-cyan-400/15 font-semibold text-white'
+                              ? 'bg-cyan-50 font-semibold text-cyan-950 dark:bg-cyan-400/15 dark:text-white'
                               : isActive
-                              ? 'bg-white/[0.08] text-white'
-                              : 'text-slate-200 hover:bg-white/[0.06]'
+                              ? 'bg-slate-100 text-slate-950 dark:bg-white/[0.08] dark:text-white'
+                              : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/[0.06]'
                           }`}
                         >
                           <span className="min-w-0 flex-1 break-words leading-snug">
@@ -489,7 +489,7 @@ export default function SearchableSelect({
                                 {pillLabel}
                               </span>
                             )}
-                            {isSelected && <Check className="h-4 w-4 text-cyan-300" />}
+                            {isSelected && <Check className="h-4 w-4 text-cyan-700 dark:text-cyan-300" />}
                           </span>
                         </button>
                       );
@@ -502,14 +502,14 @@ export default function SearchableSelect({
 
           {/* Pinned Last Option: Create New */}
           {footerActionLabel && onFooterAction && (
-            <div className="shrink-0 border-t border-white/10 bg-[#0B0E18] p-1.5">
+            <div className="shrink-0 border-t border-slate-200 bg-slate-50 p-1.5 dark:border-white/10 dark:bg-[#0B0E18]">
               <button
                 type="button"
                 onClick={handleFooterClick}
                 className={`flex min-h-[44px] w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold transition sm:text-sm ${
                   footerActionActive
-                    ? 'bg-cyan-400/20 text-cyan-200'
-                    : 'text-cyan-300 hover:bg-cyan-400/10 hover:text-cyan-200'
+                    ? 'bg-cyan-100 text-cyan-900 dark:bg-cyan-400/20 dark:text-cyan-200'
+                    : 'text-cyan-700 hover:bg-cyan-50 hover:text-cyan-900 dark:text-cyan-300 dark:hover:bg-cyan-400/10 dark:hover:text-cyan-200'
                 }`}
               >
                 <Plus className="h-4 w-4 shrink-0" />
@@ -557,7 +557,7 @@ export default function SearchableSelect({
 
         <span
           className={`min-w-0 flex-1 break-words text-sm leading-snug ${
-            displayLabel ? 'text-white' : 'text-slate-400'
+            displayLabel ? 'text-slate-900 dark:text-white' : 'text-slate-400'
           }`}
         >
           {displayLabel || placeholder}
@@ -565,11 +565,11 @@ export default function SearchableSelect({
 
         <span className="pointer-events-none absolute right-3.5 top-1/2 flex -translate-y-1/2 items-center text-slate-400">
           {loading ? (
-            <Loader2 className="h-4 w-4 animate-spin text-cyan-400" />
+            <Loader2 className="h-4 w-4 animate-spin text-cyan-600 dark:text-cyan-400" />
           ) : (
             <ChevronDown
               className={`h-4 w-4 transition-transform duration-200 ${
-                open ? 'rotate-180 text-cyan-300' : ''
+                open ? 'rotate-180 text-cyan-700 dark:text-cyan-300' : ''
               }`}
             />
           )}

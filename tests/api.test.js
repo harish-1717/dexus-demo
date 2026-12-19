@@ -330,6 +330,83 @@ describe('Vercel Admin & Registration API Security', () => {
     );
     expect(conflictRes.statusCode).toBe(409);
     expect(conflictRes.body.code).toBe('STANDALONE_TEAM_ALREADY_EXISTS');
+
+    // 4. Offline payment without transactionId -> 200 with paymentMode: 'offline' and transactionId: null
+    mockVerifyIdToken.mockResolvedValue({ uid: 'uid_team_3', email: 'test3@gmail.com' });
+    const offlineRes = createRes();
+    await submitHandler(
+      {
+        method: 'POST',
+        headers: { authorization: 'Bearer token_3' },
+        body: {
+          collegeName: 'Mepco College',
+          departmentName: 'MCA',
+          paymentMode: 'offline',
+          transactionId: null,
+          eventEntries: [
+            {
+              event: { id: 'prompt-wars' },
+              members: [
+                { name: 'Eswar', phone: '9876543230' },
+                { name: 'Farhan', phone: '9876543231' },
+              ],
+            },
+          ],
+        },
+      },
+      offlineRes
+    );
+    expect(offlineRes.statusCode).toBe(200);
+    expect(offlineRes.body.registrations[0].paymentMode).toBe('offline');
+    expect(offlineRes.body.registrations[0].transactionId).toBeNull();
+
+    // 5. Duplicate transactionId for another online team -> 200 (allowed)
+    mockVerifyIdToken.mockResolvedValue({ uid: 'uid_team_4', email: 'test4@gmail.com' });
+    const dupTxRes = createRes();
+    await submitHandler(
+      {
+        method: 'POST',
+        headers: { authorization: 'Bearer token_4' },
+        body: {
+          collegeName: 'Thiagarajar College',
+          departmentName: 'B.Sc CS',
+          paymentMode: 'online',
+          transactionId: 'UTR123456789',
+          eventEntries: [
+            {
+              event: { id: 'prompt-wars' },
+              members: [
+                { name: 'Gopi', phone: '9876543240' },
+                { name: 'Hari', phone: '9876543241' },
+              ],
+            },
+          ],
+        },
+      },
+      dupTxRes
+    );
+    expect(dupTxRes.statusCode).toBe(200);
+    expect(dupTxRes.body.registrations[0].paymentMode).toBe('online');
+    expect(dupTxRes.body.registrations[0].transactionId).toBe('UTR123456789');
+
+    // 6. Invalid paymentMode -> 400
+    const badModeRes = createRes();
+    await submitHandler(
+      {
+        method: 'POST',
+        headers: { authorization: 'Bearer token_4' },
+        body: {
+          collegeName: 'Thiagarajar College',
+          departmentName: 'B.Sc CS',
+          paymentMode: 'crypto',
+          transactionId: 'UTR123456789',
+          eventEntries: [{ event: { id: 'prompt-wars' }, members: [{ name: 'Gopi', phone: '9876543240' }, { name: 'Hari', phone: '9876543241' }] }],
+        },
+      },
+      badModeRes
+    );
+    expect(badModeRes.statusCode).toBe(400);
+
     consoleErrSpy.mockRestore();
   });
 });
